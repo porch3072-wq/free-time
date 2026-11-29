@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.3
+// @version      1.0.4
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const PAR=6,WAIT=400,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
+    const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
     const ns=s=>(s||"").replace(/\s/g,"");
@@ -26,6 +26,7 @@
     const st=document.createElement("style");
     st.textContent="body{font-family:'Malgun Gothic',sans-serif;font-size:13px;margin:0;background:#fafafa}#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#bar button{padding:4px 12px;font-size:13px;cursor:pointer}#info{margin-left:8px;color:#333}#wrap{display:flex;gap:14px;padding:10px 12px;align-items:flex-start}#cals{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 auto;max-width:560px}#list{flex:1;column-width:240px;column-gap:14px}.day{break-inside:avoid;margin:0 0 8px;padding:6px 8px;border-left:4px solid #43a047;background:#f1f8f1;border-radius:4px}.day.err{border-color:#bbb;background:#f3f3f3}.day b{display:block;margin-bottom:2px}.row{display:flex;gap:8px}.row .r{min-width:80px;color:#2e7d32;font-weight:bold}.row .m{color:#888}.cal{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px}.cal .t{text-align:center;font-weight:bold;margin-bottom:3px}.grid{display:grid;grid-template-columns:repeat(7,26px);gap:2px;font-size:11px;text-align:center}.grid div{line-height:22px;border-radius:3px}#form{max-width:460px;margin:30px auto;padding:18px 22px;font-size:15px;line-height:2.1;background:#fff;border:2px solid #555;border-radius:12px}#legend{color:#888;font-size:12px;padding:0 12px 10px}";
     document.head.appendChild(st);
+    const pageCache=new Map();let fastOK=null;
     let painted=[],results=[],opt=null,runId=0,paused=false,stopped=false,queue=[],cnt=0,total=0,saved=false;
     const curYM=doc=>{const sels=[...doc.querySelectorAll("select")];const ms=sels.find(s=>s.options.length===12&&/^\d{1,2}$/.test(s.value));const ys=sels.find(s=>/^20\d\d$/.test(s.value));return ms&&ys?{y:+ys.value,m:+ms.value}:null;};
     const calTableOf=doc=>[...doc.querySelectorAll("table")].filter(t=>!t.querySelector("table")&&/일월화수목금토/.test(ns(t.textContent)))[0];
@@ -151,51 +152,76 @@
      render();
      const toMin=t=>{const m=t.match(/^(\d{1,2}):(\d{2})$/);if(!m)return null;let h=+m[1];if(h<8)h+=12;return h*60+ +m[2];};
      const isEmpty=td=>{const v=(td.innerText||td.textContent||"").replace(/\d{1,2}:\d{2}/g,"").replace(/[\s\-~:·.,]/g,"");return v==="";};
-     const loadFrame=url=>new Promise(res=>{
-      const f=document.createElement("iframe");
-      f.style.cssText="position:fixed;left:-30000px;top:0;width:2200px;height:4000px;border:0;visibility:hidden";
-      let fin0=false;const fin=async()=>{if(fin0)return;fin0=true;await sleep(WAIT);res(f);};
+     const blankFrame=()=>{const f=document.createElement("iframe");f.style.cssText="position:fixed;left:-30000px;top:0;width:2200px;height:4000px;border:0;visibility:hidden";return f;};
+     const slowLoad=url=>new Promise(res=>{
+      const f=blankFrame();
+      let fin0=false;const fin=async()=>{if(fin0)return;fin0=true;for(let i=0;i<20;i++){try{if(/1-돌1/.test(ns(f.contentDocument.body.textContent)))break;}catch(e){}await sleep(100);}res(f);};
       f.onload=fin;setTimeout(fin,15000);f.src=url;document.documentElement.appendChild(f);
      });
-     const check=d=>{
+     const fastLoad=async url=>{
+      const r=await fetch(url,{credentials:"include"});
+      const buf=await r.arrayBuffer();
+      let cs=((r.headers.get("content-type")||"").match(/charset=([\w-]+)/i)||[])[1];
+      if(!cs){const head=new TextDecoder("latin1").decode(buf.slice(0,4096));cs=(head.match(/charset\s*=\s*["']?([\w-]+)/i)||[])[1]||"utf-8";}
+      let html;try{html=new TextDecoder(cs).decode(buf);}catch(e){html=new TextDecoder("utf-8").decode(buf);}
+      const dt=(html.match(/^\s*<!doctype[^>]*>/i)||[""])[0];
+      const pd=new DOMParser().parseFromString(html,"text/html");
+      pd.querySelectorAll("script,iframe,frame,video,audio,embed,object").forEach(e=>e.remove());
+      pd.querySelectorAll("img").forEach(e=>{e.removeAttribute("src");e.removeAttribute("srcset");});
+      const bs=pd.createElement("base");bs.href=url;pd.head.prepend(bs);
+      const f=blankFrame();f.setAttribute("sandbox","allow-same-origin");
+      await new Promise(res=>{f.onload=res;setTimeout(res,10000);f.srcdoc=dt+pd.documentElement.outerHTML;document.documentElement.appendChild(f);});
+      return f;
+     };
+     const extract=d=>{
       const leaf=[...d.querySelectorAll("td,th")].filter(c=>!c.querySelector("td"));
       const rect=new Map(leaf.map(c=>[c,c.getBoundingClientRect()]));
-      const find=re=>leaf.find(c=>re.test(ns(c.textContent)));
-      const a=find(/^1-돌1/),b=find(/^7-대/);
-      if(!a||!b)return{err:"'1-돌1' / '7-대(주말)' 칸을 못 찾음"};
-      const ra=rect.get(a),rb=rect.get(b);
-      const extra=o.x9?leaf.filter(h=>Math.abs(rect.get(h).top-ra.top)<3&&/^(9|10)-/.test(ns(h.textContent))):[];
-      if(o.x9&&extra.length<2)return{err:"'9-+주' / '10-빌+주' 칸을 못 찾음"};
-      const R7=rb.right,L=ra.left,R=Math.max(R7,...extra.map(h=>rect.get(h).right)),T=ra.bottom;
-      const cols=leaf.filter(h=>{const r=rect.get(h),x=r.left+r.width/2;return Math.abs(r.top-ra.top)<3&&x>=L&&x<=R&&ns(h.textContent)&&(x<=R7||extra.includes(h));}).map(h=>({name:ns(h.textContent).slice(0,12),r:rect.get(h)}));
+      const a=leaf.find(c=>/^1-돌1/.test(ns(c.textContent)));
+      if(!a)return{err:"'1-돌1' 칸을 못 찾음"};
+      const ra=rect.get(a),L=ra.left,T=ra.bottom;
+      const hs=leaf.filter(h=>Math.abs(rect.get(h).top-ra.top)<3&&ns(h.textContent));
+      leaf.filter(h=>/^1[23]-/.test(ns(h.textContent))&&rect.get(h).top<=T+2).forEach(h=>{if(!hs.includes(h))hs.push(h);});
       const times=leaf.map(c=>({c,r:rect.get(c),t:toMin(ns(c.textContent))})).filter(x=>x.t!=null&&x.r.right<=L+2&&x.r.top>=T-2).sort((x,y)=>x.r.top-y.r.top);
       if(!times.length)return{err:"왼쪽 시간 칸(09:00 같은)을 못 찾음"};
       times.forEach((x,i)=>{const nx=times[i+1];x.end=nx&&nx.t>x.t?nx.t:x.t+10;});
-      const body=leaf.filter(c=>{const r=rect.get(c);return r.top>=T-2&&r.left>=L-2&&r.right<=R+2;});
-      const cellAt=(mine,x)=>{const my=x.r.top+x.r.height/2;return mine.find(c=>{const r=rect.get(c);return my>=r.top&&my<=r.bottom;});};
+      const roomH=hs.filter(h=>/^(\d|10)-/.test(ns(h.textContent))&&!/^1[1-9]-/.test(ns(h.textContent)));
+      const Rall=Math.max(ra.right,...roomH.map(h=>rect.get(h).right));
+      const below=leaf.filter(c=>rect.get(c).top>=T-2);
+      const body=below.filter(c=>{const r=rect.get(c);return r.left>=L-2&&r.right<=Rall+2;});
+      const headers=hs.map(h=>{
+       const r=rect.get(h),mx=r.left+r.width/2,name=ns(h.textContent).slice(0,12);
+       const pool=(mx<=Rall?body:below).filter(c=>{const q=rect.get(c);return mx>=q.left&&mx<=q.right;});
+       const free=times.map(x=>{const my=x.r.top+x.r.height/2;const c=pool.find(c=>{const q=rect.get(c);return my>=q.top&&my<=q.bottom;});return!!(c&&isEmpty(c));});
+       return{name,mx,r:r.right,free};
+      });
+      return{M:{L,headers,times:times.map(x=>({t:x.t,end:x.end}))}};
+     };
+     const evaluate=(M,o)=>{
+      const H=M.headers,times=M.times;
+      const b7=H.find(h=>/^7-대/.test(h.name));
+      if(!b7)return{err:"'7-대(주말)' 칸을 못 찾음"};
+      const extra=o.x9?H.filter(h=>/^(9|10)-/.test(h.name)):[];
+      if(o.x9&&extra.length<2)return{err:"'9-+주' / '10-빌+주' 칸을 못 찾음"};
+      const R7=b7.r,R=Math.max(R7,...extra.map(h=>h.r));
+      const cols=H.filter(h=>h.mx>=M.L&&h.mx<=R&&(h.mx<=R7||extra.includes(h)));
       const P=o.mu90?90:o.mu60?60:0;
       let muFree=null;
       if(P){
-       let mh=leaf.filter(h=>Math.abs(rect.get(h).top-ra.top)<3&&/^1[23]-/.test(ns(h.textContent)));
-       if(!mh.length)mh=leaf.filter(h=>/^1[23]-/.test(ns(h.textContent))&&rect.get(h).top<=T+2);
-       if(!mh.length)return{err:"'12-' / '13-' 메이크업 칸을 못 찾음"};
-       const below=leaf.filter(c=>rect.get(c).top>=T-2);
-       const muCols=mh.map(h=>{const r=rect.get(h),mx=r.left+r.width/2;return{name:ns(h.textContent).slice(0,12),mine:below.filter(c=>{const q=rect.get(c);return mx>=q.left&&mx<=q.right;})};});
+       const muCols=H.filter(h=>/^1[23]-/.test(h.name));
+       if(!muCols.length)return{err:"'12-' / '13-' 메이크업 칸을 못 찾음"};
        muFree=(a,b)=>{
-        const need=times.filter(x=>x.t<b&&x.end>a);
-        if(!need.length||need[0].t>a||need[need.length-1].end<b||!need.every((x,i)=>!i||need[i-1].end===x.t))return null;
-        return muCols.find(k=>need.every(x=>{const c=cellAt(k.mine,x);return c&&isEmpty(c);}))||null;
+        const idx=[];times.forEach((x,i)=>{if(x.t<b&&x.end>a)idx.push(i);});
+        if(!idx.length||times[idx[0]].t>a||times[idx[idx.length-1]].end<b||!idx.every((n,i)=>!i||times[idx[i-1]].end===times[n].t))return null;
+        return muCols.find(k=>idx.every(n=>k.free[n]))||null;
        };
       }
       const gaps=[];
       const LO=o.mode==="B"?o.s:DAY_FROM,HI=o.mode==="B"?o.e:DAY_TO,NEED=o.mode==="B"?o.minB:o.min;
-      const inWin=times.filter(x=>x.t>=LO&&x.t<HI).map(x=>Object.assign({},x,{end:Math.min(x.end,HI)}));
+      const win=[];times.forEach((x,i)=>{if(x.t>=LO&&x.t<HI)win.push({i,t:x.t,end:Math.min(x.end,HI)});});
       cols.forEach(k=>{
-       const mx=k.r.left+k.r.width/2;
-       const mine=body.filter(c=>{const r=rect.get(c);return mx>=r.left&&mx<=r.right;});
        let run=null;
        const flush=()=>{if(run&&run.e-run.s>=NEED)gaps.push({room:k.name,from:hm(run.s),to:hm(run.e),min:run.e-run.s});run=null;};
-       inWin.forEach(x=>{const c=cellAt(mine,x);if(c&&isEmpty(c)){if(run&&run.e===x.t)run.e=x.end;else{flush();run={s:x.t,e:x.end};}}else flush();});
+       win.forEach(x=>{if(k.free[x.i]){if(run&&run.e===x.t)run.e=x.end;else{flush();run={s:x.t,e:x.end};}}else flush();});
        flush();
       });
       if(P){
@@ -208,6 +234,21 @@
       }
       return{gaps};
      };
+     const getModel=async url=>{
+      const hit=pageCache.get(url);
+      if(hit&&Date.now()-hit.at<CACHE_MS)return hit.r;
+      let r=null;
+      if(fastOK!==false){
+       try{const f=await fastLoad(url);r=extract(f.contentDocument);f.remove();}catch(e){r={err:"빠른 읽기 실패"};}
+       if(r.M)fastOK=true;else if(fastOK===null)fastOK=false;
+      }
+      if(!r||!r.M){
+       const f=await slowLoad(url);try{r=extract(f.contentDocument);}catch(e){r={err:"페이지 읽기 실패: "+e.message};}f.remove();
+      }
+      if(r.M)pageCache.set(url,{at:Date.now(),r});
+      return r;
+     };
+     let rs=0;const soon=()=>{if(rs)return;rs=setTimeout(()=>{rs=0;if(runId===myRun){save();render();}},200);};
      queue=[...dates];
      const myQueue=queue;
      const work=async()=>{
@@ -216,9 +257,9 @@
        if(stopped||runId!==myRun||!myQueue.length)break;
        const [y,m,d]=myQueue.shift();
        let r;
-       const f=await loadFrame(makeUrl(y,m,d));try{r=check(f.contentDocument);}catch(e){r={err:"페이지 읽기 실패: "+e.message};}f.remove();
+       try{const g=await getModel(makeUrl(y,m,d));r=g.M?evaluate(g.M,o):g;}catch(e){r={err:"페이지 읽기 실패: "+e.message};}
        if(runId!==myRun)return;
-       results.push(Object.assign({y,m,d},r));cnt++;save();render();
+       results.push(Object.assign({y,m,d},r));cnt++;soon();
       }
      };
      await Promise.all(Array.from({length:PAR},work));
