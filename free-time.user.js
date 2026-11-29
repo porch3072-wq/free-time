@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.5
+// @version      1.0.6
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.5",CHANGES=["시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.6",CHANGES=["달력 초록 칸에 마우스를 올리면 오른쪽 목록의 그 날짜가 강조돼요 (목록에 올려도 달력이 강조돼요)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -25,9 +25,11 @@
     const W="일월화수목금토";
     document.title="빈 시간 찾기";
     const st=document.createElement("style");
-    st.textContent="body{font-family:'Malgun Gothic',sans-serif;font-size:13px;margin:0;background:#fafafa}#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#bar button{padding:4px 12px;font-size:13px;cursor:pointer}#info{margin-left:8px;color:#333}#wrap{display:flex;gap:14px;padding:10px 12px;align-items:flex-start}#cals{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 auto;max-width:560px}#list{flex:1;column-width:240px;column-gap:14px}.day{break-inside:avoid;margin:0 0 8px;padding:6px 8px;border-left:4px solid #43a047;background:#f1f8f1;border-radius:4px}.day.err{border-color:#bbb;background:#f3f3f3}.day b{display:block;margin-bottom:2px}.row{display:flex;gap:8px}.row .r{min-width:80px;color:#2e7d32;font-weight:bold}.row .m{color:#888}.cal{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px}.cal .t{text-align:center;font-weight:bold;margin-bottom:3px}.grid{display:grid;grid-template-columns:repeat(7,26px);gap:2px;font-size:11px;text-align:center}.grid div{line-height:22px;border-radius:3px}#form{max-width:460px;margin:30px auto;padding:18px 22px;font-size:15px;line-height:2.1;background:#fff;border:2px solid #555;border-radius:12px}#legend{color:#888;font-size:12px;padding:0 12px 10px}";
+    st.textContent="body{font-family:'Malgun Gothic',sans-serif;font-size:13px;margin:0;background:#fafafa}#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#bar button{padding:4px 12px;font-size:13px;cursor:pointer}#info{margin-left:8px;color:#333}#wrap{display:flex;gap:14px;padding:10px 12px;align-items:flex-start}#cals{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 auto;max-width:560px}#list{flex:1;column-width:240px;column-gap:14px}.day{break-inside:avoid;margin:0 0 8px;padding:6px 8px;border-left:4px solid #43a047;background:#f1f8f1;border-radius:4px}.day.err{border-color:#bbb;background:#f3f3f3}.day b{display:block;margin-bottom:2px}.row{display:flex;gap:8px}.row .r{min-width:80px;color:#2e7d32;font-weight:bold}.row .m{color:#888}.cal{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px}.cal .t{text-align:center;font-weight:bold;margin-bottom:3px}.grid{display:grid;grid-template-columns:repeat(7,26px);gap:2px;font-size:11px;text-align:center}.grid div{line-height:22px;border-radius:3px}#form{max-width:460px;margin:30px auto;padding:18px 22px;font-size:15px;line-height:2.1;background:#fff;border:2px solid #555;border-radius:12px}.hl{outline:3px solid #ff9800!important;outline-offset:-1px;background:#fff3e0!important}.grid div[data-k]{cursor:pointer}#legend{color:#888;font-size:12px;padding:0 12px 10px}";
     document.head.appendChild(st);
     const pageCache=new Map();let fastOK=null;
+    let hov=null;
+    const setHl=(k,scroll)=>{document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));hov=k;if(!k)return;document.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.classList.add("hl");if(scroll&&e.classList.contains("day"))e.scrollIntoView({block:"nearest",behavior:"smooth"});});};
     let painted=[],results=[],opt=null,runId=0,paused=false,stopped=false,queue=[],cnt=0,total=0,saved=false;
     const curYM=doc=>{const sels=[...doc.querySelectorAll("select")];const ms=sels.find(s=>s.options.length===12&&/^\d{1,2}$/.test(s.value));const ys=sels.find(s=>/^20\d\d$/.test(s.value));return ms&&ys?{y:+ys.value,m:+ms.value}:null;};
     const calTableOf=doc=>[...doc.querySelectorAll("table")].filter(t=>!t.querySelector("table")&&/일월화수목금토/.test(ns(t.textContent)))[0];
@@ -63,7 +65,7 @@
        let bg="#fff",fg="#333",bd="1px solid #ddd",tip="확인 전";
        if(SKIP_WEEKDAYS.includes(wd)){bg="#f3f3f3";fg="#bbb";tip="제외";}
        else if(o){bg=colorOf(o);tip=msgOf(o);if(o.err){fg="#333";}else if(o.gaps.length){fg="#1b5e20";bd="1px solid #43a047";}else fg="#7f1d1d";}
-       g+=`<div title="${esc(tip)}" style="background:${bg};color:${fg};border:${bd};font-weight:${o&&o.gaps&&o.gaps.length?"bold":"normal"}">${d}</div>`;
+       g+=`<div${o&&o.gaps&&o.gaps.length?` data-k="${y}-${m}-${d}"`:""} title="${esc(tip)}" style="background:${bg};color:${fg};border:${bd};font-weight:${o&&o.gaps&&o.gaps.length?"bold":"normal"}">${d}</div>`;
       }
       h+=g+`</div></div>`;
      }
@@ -74,9 +76,10 @@
      shown.forEach(o=>{
       const dd=`${o.m}/${o.d}(${W[new Date(o.y,o.m-1,o.d).getDay()]})`;
       if(o.err){l+=`<div class="day err"><b>❓ ${dd}</b><div style="color:#777">${esc(o.err)}</div></div>`;return;}
-      l+=`<div class="day"><b>✅ ${dd}</b>`+o.gaps.map(g=>`<div class="row"><span class="r">${esc(g.room)}</span><span>${g.from} ~ ${g.to}</span><span class="m">(${g.min}분)</span></div>`+(g.mu?`<div style="color:#6a1b9a;font-size:12px;padding-left:4px">↳ 메이크업 ${esc(g.mu)}</div>`:"")).join("")+`</div>`;
+      l+=`<div class="day" data-k="${o.y}-${o.m}-${o.d}"><b>✅ ${dd}</b>`+o.gaps.map(g=>`<div class="row"><span class="r">${esc(g.room)}</span><span>${g.from} ~ ${g.to}</span><span class="m">(${g.min}분)</span></div>`+(g.mu?`<div style="color:#6a1b9a;font-size:12px;padding-left:4px">↳ 메이크업 ${esc(g.mu)}</div>`:"")).join("")+`</div>`;
      });
      document.getElementById("list").innerHTML=l;
+     if(hov)setHl(hov,false);
      paint();
     };
     const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({opt,results:results.map(({y,m,d,err,gaps})=>({y,m,d,err,gaps})),cnt,total,at:Date.now()}));}catch(e){}};
@@ -112,6 +115,9 @@
     const layout=()=>{
      document.body.innerHTML=`<div id="bar"><button id="b-p">⏸ 일시정지</button><button id="b-s">⏹ 중지</button><button id="b-a">🔁 조건 바꿔 다시 찾기</button><button id="b-c">닫기</button><span id="info"></span></div><div id="wrap"><div id="cals"></div><div id="list"></div></div><div id="legend">달력 색: 초록=있음 / 빨강=없음 / 진회색=확인 실패 / 흐린 칸=월·화 제외 · 날짜에 마우스를 올리면 빈 시간이 보여요 · 이 창은 원래 페이지를 새로고침하거나 이동해도 남아 있어요</div>`;
      const b=id=>document.getElementById(id);
+     const wrap=b("wrap");
+     wrap.addEventListener("mouseover",e=>{const t=e.target.closest("[data-k]");if(!t){if(hov)setHl(null);return;}if(t.dataset.k!==hov)setHl(t.dataset.k,!t.classList.contains("day"));});
+     wrap.addEventListener("mouseleave",()=>setHl(null));
      b("b-p").onclick=()=>{paused=!paused;b("b-p").textContent=paused?"▶ 계속":"⏸ 일시정지";render();};
      b("b-s").onclick=()=>{stopped=true;queue.length=0;paused=false;render();};
      b("b-a").onclick=()=>{stopped=true;queue.length=0;runId++;showForm(opt);};
