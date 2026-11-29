@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.8
+// @version      1.0.9
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.8",CHANGES=["🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.9",CHANGES=["날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -45,7 +45,47 @@
       results.filter(o=>o.y===ym.y&&o.m===ym.m).forEach(o=>{const c=dayCellOf(ct,o.d);if(!c)return;c.style.setProperty("background",colorOf(o),"important");c.style.setProperty("outline","2px solid #333","important");c.title=msgOf(o);painted.push(c);});
      }catch(e){}
     };
-    setInterval(paint,1000);
+    let focus=null;
+    const paintSched=()=>{
+     try{
+      if(!focus||!OP||OP.closed)return;
+      const doc=OP.document;
+      const norm=u=>{try{return decodeURIComponent(String(u)).replace(/#.*$/,"");}catch(e){return String(u);}};
+      if(norm(OP.location.href)!==norm(focus.url))return;
+      if(doc.__ffHL===focus.url)return;
+      if(doc.readyState==="loading")return;
+      const leaf=[...doc.querySelectorAll("td,th")].filter(c=>!c.querySelector("td"));
+      const a=leaf.find(c=>/^1-돌1/.test(ns(c.textContent)));
+      if(!a)return;
+      const rect=new Map(leaf.map(c=>[c,c.getBoundingClientRect()]));
+      const ra=rect.get(a),L=ra.left,T=ra.bottom;
+      const tm=t=>{const m=t.match(/^(\d{1,2}):(\d{2})$/);if(!m)return null;let h=+m[1];if(h<8)h+=12;return h*60+ +m[2];};
+      const times=leaf.map(c=>({r:rect.get(c),t:tm(ns(c.textContent))})).filter(x=>x.t!=null&&x.r.right<=L+2&&x.r.top>=T-2);
+      if(!times.length)return;
+      const heads=leaf.filter(h=>rect.get(h).top<=T+2&&ns(h.textContent));
+      const below=leaf.filter(c=>rect.get(c).top>=T-2&&rect.get(c).left>=L-2);
+      const mark=(room,from,to,bg,line)=>{
+       const h=heads.find(x=>ns(x.textContent).slice(0,12)===room);if(!h)return null;
+       const r=rect.get(h),mx=r.left+r.width/2;
+       const f=tm(from),e=tm(to);let first=null;
+       times.filter(x=>x.t>=f&&x.t<e).forEach(x=>{
+        const my=x.r.top+x.r.height/2;
+        const c=below.find(c=>{const q=rect.get(c);return mx>=q.left&&mx<=q.right&&my>=q.top&&my<=q.bottom;});
+        if(c){c.style.setProperty("background",bg,"important");c.style.setProperty("outline",line,"important");c.style.setProperty("outline-offset","-2px","important");if(!first)first=c;}
+       });
+       return first;
+      };
+      let first=null;
+      focus.gaps.forEach(g=>{
+       const c=mark(g.room,g.from,g.to,"#b9f6ca","2px solid #2e7d32");if(c&&!first)first=c;
+       const mm=g.mu&&g.mu.match(/^(.*) (\d\d:\d\d)~(\d\d:\d\d)$/);
+       if(mm)mark(mm[1],mm[2],mm[3],"#e1bee7","2px dashed #6a1b9a");
+      });
+      doc.__ffHL=focus.url;
+      if(first)first.scrollIntoView({block:"center",inline:"center"});
+     }catch(e){}
+    };
+    setInterval(()=>{paint();paintSched();},1000);
     const render=()=>{
      if(!opt)return;
      const sorted=[...results].sort((p,q)=>(p.y-q.y)||(p.m-q.m)||(p.d-q.d));
@@ -113,7 +153,7 @@
      };
     };
     const layout=()=>{
-     document.body.innerHTML=`<div id="bar"><button id="b-p">⏸ 일시정지</button><button id="b-s">⏹ 중지</button><button id="b-a">🔁 조건 바꿔 다시 찾기</button><button id="b-c">닫기</button><span id="info"></span></div><div id="wrap"><div id="cals"></div><div id="list"></div></div><div id="legend">달력 색: 초록=있음 / 빨강=없음 / 진회색=확인 실패 / 흐린 칸=월·화 제외 · 날짜에 마우스를 올리면 강조되고, 클릭하면 스케줄표가 그 날짜로 이동해요 · 이 창은 원래 페이지를 새로고침하거나 이동해도 남아 있어요</div>`;
+     document.body.innerHTML=`<div id="bar"><button id="b-p">⏸ 일시정지</button><button id="b-s">⏹ 중지</button><button id="b-a">🔁 조건 바꿔 다시 찾기</button><button id="b-c">닫기</button><span id="info"></span></div><div id="wrap"><div id="cals"></div><div id="list"></div></div><div id="legend">달력 색: 초록=있음 / 빨강=없음 / 진회색=확인 실패 / 흐린 칸=월·화 제외 · 날짜에 마우스를 올리면 강조되고, 클릭하면 스케줄표가 그 날짜로 이동하고 빈 시간(초록)·메이크업(보라)이 강조돼요 · 이 창은 원래 페이지를 새로고침하거나 이동해도 남아 있어요</div>`;
      const b=id=>document.getElementById(id);
      const wrap=b("wrap");
      wrap.addEventListener("mouseover",e=>{const t=e.target.closest("[data-k]");if(!t){if(hov)setHl(null);return;}if(t.dataset.k!==hov)setHl(t.dataset.k,!t.classList.contains("day"));});
@@ -123,7 +163,7 @@
       const o=results.find(x=>`${x.y}-${x.m}-${x.d}`===t.dataset.k);
       const note=msg=>{const n=document.getElementById("info");if(n){const sp=document.createElement("span");sp.style.cssText="margin-left:10px;color:#e65100;font-weight:bold";sp.textContent=msg;n.appendChild(sp);setTimeout(()=>sp.remove(),3000);}};
       if(!o||!o.url){note("이 날짜는 주소를 몰라서 이동할 수 없어요. 다시 찾기 후 눌러 주세요.");return;}
-      try{if(!OP||OP.closed)throw 0;OP.location.href=o.url;OP.focus();note(`📅 ${o.m}/${o.d} 스케줄로 이동했어요`);}
+      try{if(!OP||OP.closed)throw 0;focus=o;OP.location.href=o.url;OP.focus();note(`📅 ${o.m}/${o.d} 스케줄로 이동했어요`);}
       catch(err){note("원래 스케줄 창이 닫혀 있어요. 스케줄 페이지에서 다시 열어 주세요.");}
      });
      b("b-p").onclick=()=>{paused=!paused;b("b-p").textContent=paused?"▶ 계속":"⏸ 일시정지";render();};
