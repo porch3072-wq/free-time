@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.4
+// @version      1.0.5
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,6 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
+    const VER="1.0.5",CHANGES=["시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -83,19 +84,21 @@
      document.body.innerHTML="";
      let ym0={y:new Date().getFullYear(),m:new Date().getMonth()+1};
      try{ym0=curYM(OP.document)||ym0;}catch(e){}
-     const ymOpts=()=>{let h="";for(let y=ym0.y-1;y<=ym0.y+1;y++)for(let m=1;m<=12;m++)h+=`<option value="${y}-${m}">${y}년 ${m}월</option>`;return h;};
+     const td=new Date(),minK=td.getFullYear()*12+td.getMonth()-2,maxK=(td.getFullYear()+1)*12+11;
+     const ymOpts=()=>{let h="";for(let k=minK;k<=maxK;k++){const y=Math.floor(k/12),m=k%12+1;h+=`<option value="${y}-${m}">${y}년 ${m}월</option>`;}return h;};
+     {const k0=Math.min(Math.max(ym0.y*12+ym0.m-1,minK),maxK);ym0={y:Math.floor(k0/12),m:k0%12+1};}
      const tOpts=sel=>{let h="";for(let t=9*60;t<=21*60;t+=10){const H=Math.floor(t/60),mm=t%60;h+=`<option value="${t}"${t===sel?" selected":""}>${p2(H)}:${p2(mm)}${H>12?` (오후 ${H-12}:${p2(mm)})`:""}</option>`;}return h;};
      let minOpts="";for(let v=10;v<=300;v+=10)minOpts+=`<option value="${v}"${v===60?" selected":""}>${v}분</option>`;
      let last=null;try{last=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
      const f=document.createElement("div");f.id="form";
-     f.innerHTML=`<b>빈 시간 찾기</b> (월·화 제외)<br>찾는 방법: <select id="ff-mode"><option value="A">① 필요한 시간으로 찾기</option><option value="B">② 원하는 시간대로 찾기</option></select><br>시작: <select id="ff-a">${ymOpts()}</select><br>끝: <select id="ff-b">${ymOpts()}</select><br><div id="ff-pa">필요한 시간: <select id="ff-m">${minOpts}</select> 이상 (<span id="ff-win">10:20</span>~19:00 안에서)</div><div id="ff-pb" style="display:none">시간대: <select id="ff-s">${tOpts(14*60)}</select> ~ <select id="ff-e">${tOpts(16*60)}</select> 안에서<br>필요한 시간: <select id="ff-mb">${minOpts}</select> 이상</div><label><input type="checkbox" id="ff-x9"> 9-+주, 10-빌+주도 포함</label><br><label><input type="checkbox" id="ff-ab"> 아반포함 (10:00부터 확인)</label><br><label><input type="checkbox" id="ff-mu60"> 1시간 여유 (메이크업)</label><br><label><input type="checkbox" id="ff-mu90"> 1시간30분 여유 (메이크업+피팅)</label><br><button id="ff-go" style="padding:4px 16px">찾기</button> <button id="ff-x">취소</button>`+(last?` <button id="ff-last">📂 지난 결과 보기</button><div style="font-size:12px;color:#888">지난 결과: ${new Date(last.at).toLocaleString()}</div>`:"");
+     f.innerHTML=`<b>빈 시간 찾기</b> (월·화 제외)<br>찾는 방법: <select id="ff-mode"><option value="A">① 필요한 시간으로 찾기</option><option value="B">② 원하는 시간대로 찾기</option></select><br>시작: <select id="ff-a">${ymOpts()}</select><br>끝: <select id="ff-b">${ymOpts()}</select><br><div id="ff-pa">필요한 시간: <select id="ff-m">${minOpts}</select> 이상 (<span id="ff-win">10:20</span>~19:00 안에서)</div><div id="ff-pb" style="display:none">시간대: <select id="ff-s">${tOpts(14*60)}</select> ~ <select id="ff-e">${tOpts(16*60)}</select> 안에서<br>필요한 시간: <select id="ff-mb">${minOpts}</select> 이상</div><label><input type="checkbox" id="ff-x9"> 9-+주, 10-빌+주도 포함</label><br><label><input type="checkbox" id="ff-ab"> 아반포함 (10:00부터 확인)</label><br><label><input type="checkbox" id="ff-mu60"> 1시간 여유 (메이크업)</label><br><label><input type="checkbox" id="ff-mu90"> 1시간30분 여유 (메이크업+피팅)</label><br><button id="ff-go" style="padding:4px 16px">찾기</button> <button id="ff-x">취소</button>`+`<div style="margin-top:10px;padding-top:6px;border-top:1px solid #eee;font-size:11px;line-height:1.5;color:#888">버전 ${VER}<br>${CHANGES.map(c=>"· "+c).join("<br>")}</div>`+(last?` <button id="ff-last">📂 지난 결과 보기</button><div style="font-size:12px;color:#888">지난 결과: ${new Date(last.at).toLocaleString()}</div>`:"");
      document.body.appendChild(f);
      const q=id=>f.querySelector("#"+id);
      const setMode=()=>{const b=q("ff-mode").value==="B";q("ff-pa").style.display=b?"none":"";q("ff-pb").style.display=b?"":"none";};
      q("ff-mode").onchange=setMode;
      q("ff-ab").onchange=()=>{q("ff-win").textContent=q("ff-ab").checked?"10:00":"10:20";};
      q("ff-a").value=`${ym0.y}-${ym0.m}`;q("ff-b").value=`${ym0.y}-${ym0.m}`;
-     if(prev){q("ff-a").value=prev.a.join("-");q("ff-b").value=prev.b.join("-");q("ff-m").value=prev.min;q("ff-s").value=prev.s;q("ff-mb").value=prev.minB||60;q("ff-e").value=prev.e;q("ff-x9").checked=prev.x9;q("ff-ab").checked=prev.ab;q("ff-mu60").checked=!!prev.mu60;q("ff-mu90").checked=!!prev.mu90;q("ff-mode").value=prev.mode;q("ff-win").textContent=prev.ab?"10:00":"10:20";setMode();}
+     if(prev){q("ff-a").value=prev.a.join("-");q("ff-b").value=prev.b.join("-");q("ff-m").value=prev.min;q("ff-s").value=prev.s;q("ff-mb").value=prev.minB||60;q("ff-e").value=prev.e;q("ff-x9").checked=prev.x9;q("ff-ab").checked=prev.ab;q("ff-mu60").checked=!!prev.mu60;q("ff-mu90").checked=!!prev.mu90;q("ff-mode").value=prev.mode;["ff-a","ff-b"].forEach(id=>{if(!q(id).value)q(id).value=`${ym0.y}-${ym0.m}`;});q("ff-win").textContent=prev.ab?"10:00":"10:20";setMode();}
      q("ff-x").onclick=()=>{if(opt)layout();else window.close();if(opt)render();};
      if(last)q("ff-last").onclick=()=>{opt=last.opt;results=last.results;cnt=last.cnt;total=last.total;saved=true;stopped=true;layout();render();};
      q("ff-go").onclick=()=>{
