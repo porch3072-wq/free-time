@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.10
+// @version      1.0.11
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.10",CHANGES=["스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.11",CHANGES=["🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -77,7 +77,7 @@
       };
       let first=null;
       focus.gaps.forEach(g=>{
-       const c=mark(g.room,g.from,g.to,"","1px solid #2e7d32");if(c&&!first)first=c;
+       const c=mark(g.room,g.from,g.to,"","1px solid #ef6c00");if(c&&!first)first=c;
        const mm=g.mu&&g.mu.match(/^(.*) (\d\d:\d\d)~(\d\d:\d\d)$/);
        if(mm)mark(mm[1],mm[2],mm[3],"","1px dashed #8e24aa");
       });
@@ -153,7 +153,7 @@
      };
     };
     const layout=()=>{
-     document.body.innerHTML=`<div id="bar"><button id="b-p">⏸ 일시정지</button><button id="b-s">⏹ 중지</button><button id="b-a">🔁 조건 바꿔 다시 찾기</button><button id="b-c">닫기</button><span id="info"></span></div><div id="wrap"><div id="cals"></div><div id="list"></div></div><div id="legend">달력 색: 초록=있음 / 빨강=없음 / 진회색=확인 실패 / 흐린 칸=월·화 제외 · 날짜에 마우스를 올리면 강조되고, 클릭하면 스케줄표가 그 날짜로 이동하고 빈 시간(초록 테두리)·메이크업(보라 점선)이 표시돼요 · 이 창은 원래 페이지를 새로고침하거나 이동해도 남아 있어요</div>`;
+     document.body.innerHTML=`<div id="bar"><button id="b-p">⏸ 일시정지</button><button id="b-s">⏹ 중지</button><button id="b-a">🔁 조건 바꿔 다시 찾기</button><button id="b-c">닫기</button><span id="info"></span></div><div id="wrap"><div id="cals"></div><div id="list"></div></div><div id="legend">달력 색: 초록=있음 / 빨강=없음 / 진회색=확인 실패 / 흐린 칸=월·화 제외 · 날짜에 마우스를 올리면 강조되고, 클릭하면 스케줄표가 그 날짜로 이동하고 빈 시간(주황 테두리)·메이크업(보라 점선)이 표시돼요 · 이 창은 원래 페이지를 새로고침하거나 이동해도 남아 있어요</div>`;
      const b=id=>document.getElementById(id);
      const wrap=b("wrap");
      wrap.addEventListener("mouseover",e=>{const t=e.target.closest("[data-k]");if(!t){if(hov)setHl(null);return;}if(t.dataset.k!==hov)setHl(t.dataset.k,!t.classList.contains("day"));});
@@ -406,6 +406,17 @@
     move.addEventListener("pointercancel", end);
     return true;
   };
+  const innerFrame = (() => {
+    if (window === window.top) return false;
+    try {
+      const pd = window.parent.document;
+      if (window.parent.location.href === "about:blank") return true;
+      if (pd.getElementById("ff-open-wrap")) return true;
+      const txt = (pd.body && pd.body.innerText || "").replace(/\s/g, "");
+      return /일월화수목금토/.test(txt) || /1-돌1/.test(txt);
+    } catch (e) { return false; }
+  })();
+  if (innerFrame) return;
   if (!addBtn()) {
     let tries = 0;
     const timer = setInterval(() => { if (addBtn() || ++tries > 30) clearInterval(timer); }, 500);
