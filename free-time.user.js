@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.6
+// @version      1.0.8
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.6",CHANGES=["달력 초록 칸에 마우스를 올리면 오른쪽 목록의 그 날짜가 강조돼요 (목록에 올려도 달력이 강조돼요)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.8",CHANGES=["🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -25,7 +25,7 @@
     const W="일월화수목금토";
     document.title="빈 시간 찾기";
     const st=document.createElement("style");
-    st.textContent="body{font-family:'Malgun Gothic',sans-serif;font-size:13px;margin:0;background:#fafafa}#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#bar button{padding:4px 12px;font-size:13px;cursor:pointer}#info{margin-left:8px;color:#333}#wrap{display:flex;gap:14px;padding:10px 12px;align-items:flex-start}#cals{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 auto;max-width:560px}#list{flex:1;column-width:240px;column-gap:14px}.day{break-inside:avoid;margin:0 0 8px;padding:6px 8px;border-left:4px solid #43a047;background:#f1f8f1;border-radius:4px}.day.err{border-color:#bbb;background:#f3f3f3}.day b{display:block;margin-bottom:2px}.row{display:flex;gap:8px}.row .r{min-width:80px;color:#2e7d32;font-weight:bold}.row .m{color:#888}.cal{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px}.cal .t{text-align:center;font-weight:bold;margin-bottom:3px}.grid{display:grid;grid-template-columns:repeat(7,26px);gap:2px;font-size:11px;text-align:center}.grid div{line-height:22px;border-radius:3px}#form{max-width:460px;margin:30px auto;padding:18px 22px;font-size:15px;line-height:2.1;background:#fff;border:2px solid #555;border-radius:12px}.hl{outline:3px solid #ff9800!important;outline-offset:-1px;background:#fff3e0!important}.grid div[data-k]{cursor:pointer}#legend{color:#888;font-size:12px;padding:0 12px 10px}";
+    st.textContent="body{font-family:'Malgun Gothic',sans-serif;font-size:13px;margin:0;background:#fafafa}#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#bar button{padding:4px 12px;font-size:13px;cursor:pointer}#info{margin-left:8px;color:#333}#wrap{display:flex;gap:14px;padding:10px 12px;align-items:flex-start}#cals{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 auto;max-width:560px}#list{flex:1;column-width:240px;column-gap:14px}.day{break-inside:avoid;margin:0 0 8px;padding:6px 8px;border-left:4px solid #43a047;background:#f1f8f1;border-radius:4px}.day.err{border-color:#bbb;background:#f3f3f3}.day b{display:block;margin-bottom:2px}.row{display:flex;gap:8px}.row .r{min-width:80px;color:#2e7d32;font-weight:bold}.row .m{color:#888}.cal{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px}.cal .t{text-align:center;font-weight:bold;margin-bottom:3px}.grid{display:grid;grid-template-columns:repeat(7,26px);gap:2px;font-size:11px;text-align:center}.grid div{line-height:22px;border-radius:3px}#form{max-width:460px;margin:30px auto;padding:18px 22px;font-size:15px;line-height:2.1;background:#fff;border:2px solid #555;border-radius:12px}.hl{outline:3px solid #ff9800!important;outline-offset:-1px;background:#fff3e0!important}.grid div[data-k],.day[data-k]{cursor:pointer}#legend{color:#888;font-size:12px;padding:0 12px 10px}";
     document.head.appendChild(st);
     const pageCache=new Map();let fastOK=null;
     let hov=null;
@@ -82,7 +82,7 @@
      if(hov)setHl(hov,false);
      paint();
     };
-    const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({opt,results:results.map(({y,m,d,err,gaps})=>({y,m,d,err,gaps})),cnt,total,at:Date.now()}));}catch(e){}};
+    const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({opt,results:results.map(({y,m,d,err,gaps,url})=>({y,m,d,err,gaps,url})),cnt,total,at:Date.now()}));}catch(e){}};
     const showForm=prev=>{
      document.body.innerHTML="";
      let ym0={y:new Date().getFullYear(),m:new Date().getMonth()+1};
@@ -113,11 +113,19 @@
      };
     };
     const layout=()=>{
-     document.body.innerHTML=`<div id="bar"><button id="b-p">⏸ 일시정지</button><button id="b-s">⏹ 중지</button><button id="b-a">🔁 조건 바꿔 다시 찾기</button><button id="b-c">닫기</button><span id="info"></span></div><div id="wrap"><div id="cals"></div><div id="list"></div></div><div id="legend">달력 색: 초록=있음 / 빨강=없음 / 진회색=확인 실패 / 흐린 칸=월·화 제외 · 날짜에 마우스를 올리면 빈 시간이 보여요 · 이 창은 원래 페이지를 새로고침하거나 이동해도 남아 있어요</div>`;
+     document.body.innerHTML=`<div id="bar"><button id="b-p">⏸ 일시정지</button><button id="b-s">⏹ 중지</button><button id="b-a">🔁 조건 바꿔 다시 찾기</button><button id="b-c">닫기</button><span id="info"></span></div><div id="wrap"><div id="cals"></div><div id="list"></div></div><div id="legend">달력 색: 초록=있음 / 빨강=없음 / 진회색=확인 실패 / 흐린 칸=월·화 제외 · 날짜에 마우스를 올리면 강조되고, 클릭하면 스케줄표가 그 날짜로 이동해요 · 이 창은 원래 페이지를 새로고침하거나 이동해도 남아 있어요</div>`;
      const b=id=>document.getElementById(id);
      const wrap=b("wrap");
      wrap.addEventListener("mouseover",e=>{const t=e.target.closest("[data-k]");if(!t){if(hov)setHl(null);return;}if(t.dataset.k!==hov)setHl(t.dataset.k,!t.classList.contains("day"));});
      wrap.addEventListener("mouseleave",()=>setHl(null));
+     wrap.addEventListener("click",e=>{
+      const t=e.target.closest("[data-k]");if(!t)return;
+      const o=results.find(x=>`${x.y}-${x.m}-${x.d}`===t.dataset.k);
+      const note=msg=>{const n=document.getElementById("info");if(n){const sp=document.createElement("span");sp.style.cssText="margin-left:10px;color:#e65100;font-weight:bold";sp.textContent=msg;n.appendChild(sp);setTimeout(()=>sp.remove(),3000);}};
+      if(!o||!o.url){note("이 날짜는 주소를 몰라서 이동할 수 없어요. 다시 찾기 후 눌러 주세요.");return;}
+      try{if(!OP||OP.closed)throw 0;OP.location.href=o.url;OP.focus();note(`📅 ${o.m}/${o.d} 스케줄로 이동했어요`);}
+      catch(err){note("원래 스케줄 창이 닫혀 있어요. 스케줄 페이지에서 다시 열어 주세요.");}
+     });
      b("b-p").onclick=()=>{paused=!paused;b("b-p").textContent=paused?"▶ 계속":"⏸ 일시정지";render();};
      b("b-s").onclick=()=>{stopped=true;queue.length=0;paused=false;render();};
      b("b-a").onclick=()=>{stopped=true;queue.length=0;runId++;showForm(opt);};
@@ -268,7 +276,7 @@
        let r;
        try{const g=await getModel(makeUrl(y,m,d));r=g.M?evaluate(g.M,o):g;}catch(e){r={err:"페이지 읽기 실패: "+e.message};}
        if(runId!==myRun)return;
-       results.push(Object.assign({y,m,d},r));cnt++;soon();
+       results.push(Object.assign({y,m,d,url:makeUrl(y,m,d)},r));cnt++;soon();
       }
      };
      await Promise.all(Array.from({length:PAR},work));
@@ -291,15 +299,71 @@
     const txt = (document.body && document.body.innerText || "").replace(/\s/g, "");
     return /일월화수목금토/.test(txt) || /1-돌1/.test(txt);
   };
+  const POS_KEY = "ffBtnPos", LOCK_KEY = "ffBtnLock";
   const addBtn = () => {
-    if (!document.body || document.getElementById("ff-open-btn")) return true;
+    if (!document.body || document.getElementById("ff-open-wrap")) return true;
     if (!isSchedule()) return false;
+    const wrap = document.createElement("div");
+    wrap.id = "ff-open-wrap";
+    wrap.style.cssText = "position:fixed;right:20px;bottom:20px;z-index:2147483647;display:flex;align-items:center;gap:4px";
+    const mini = "width:26px;height:26px;padding:0;font-size:13px;line-height:24px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer;opacity:0;transition:opacity .15s;box-shadow:0 1px 3px rgba(0,0,0,.15)";
+    const move = document.createElement("button");
+    move.textContent = "✋"; move.title = "끌어서 옮기기"; move.style.cssText = mini + ";cursor:grab;touch-action:none";
+    const lock = document.createElement("button");
+    lock.style.cssText = mini;
     const btn = document.createElement("button");
     btn.id = "ff-open-btn";
     btn.textContent = "🔍 빈 시간 찾기";
-    btn.style.cssText = "position:fixed;right:20px;bottom:20px;z-index:2147483647;padding:10px 16px;font-size:14px;font-weight:bold;border:1px solid #43a047;border-radius:10px;background:#e8f5e9;color:#1b5e20;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)";
+    btn.style.cssText = "padding:10px 16px;font-size:14px;font-weight:bold;border:1px solid #43a047;border-radius:10px;background:#e8f5e9;color:#1b5e20;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)";
     btn.onclick = openFinder;
-    document.body.appendChild(btn);
+    wrap.append(move, lock, btn);
+    document.body.appendChild(wrap);
+
+    let locked = localStorage.getItem(LOCK_KEY) !== "0";
+    const showLock = () => {
+      lock.textContent = locked ? "🔒" : "🔓";
+      lock.title = locked ? "잠김 (눌러서 풀기)" : "풀림 (눌러서 잠그기)";
+      move.style.display = locked ? "none" : "";
+    };
+    showLock();
+    lock.onclick = () => { locked = !locked; localStorage.setItem(LOCK_KEY, locked ? "1" : "0"); showLock(); };
+
+    const showMini = v => { move.style.opacity = lock.style.opacity = v ? "1" : "0"; };
+    wrap.addEventListener("mouseenter", () => showMini(true));
+    wrap.addEventListener("mouseleave", () => { if (!dragging) showMini(false); });
+
+    const clamp = (x, y) => {
+      const r = wrap.getBoundingClientRect();
+      return [Math.min(Math.max(0, x), window.innerWidth - r.width), Math.min(Math.max(0, y), window.innerHeight - r.height)];
+    };
+    const place = (x, y) => {
+      [x, y] = clamp(x, y);
+      wrap.style.left = x + "px"; wrap.style.top = y + "px"; wrap.style.right = "auto"; wrap.style.bottom = "auto";
+      return [x, y];
+    };
+    try { const p = JSON.parse(localStorage.getItem(POS_KEY) || "null"); if (p) place(p.x, p.y); } catch (e) {}
+    window.addEventListener("resize", () => {
+      if (wrap.style.left) { const [x, y] = place(parseFloat(wrap.style.left), parseFloat(wrap.style.top)); localStorage.setItem(POS_KEY, JSON.stringify({ x, y })); }
+    });
+
+    let dragging = false, dx = 0, dy = 0;
+    move.addEventListener("pointerdown", e => {
+      if (locked) return;
+      e.preventDefault();
+      const r = wrap.getBoundingClientRect();
+      dx = e.clientX - r.left; dy = e.clientY - r.top;
+      dragging = true; move.style.cursor = "grabbing";
+      move.setPointerCapture(e.pointerId);
+    });
+    move.addEventListener("pointermove", e => { if (dragging) place(e.clientX - dx, e.clientY - dy); });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; move.style.cursor = "grab";
+      const r = wrap.getBoundingClientRect();
+      localStorage.setItem(POS_KEY, JSON.stringify({ x: r.left, y: r.top }));
+    };
+    move.addEventListener("pointerup", end);
+    move.addEventListener("pointercancel", end);
     return true;
   };
   if (!addBtn()) {
