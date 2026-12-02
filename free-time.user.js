@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.16
+// @version      1.0.17
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.15",CHANGES=["🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.17",CHANGES=["고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -177,6 +177,14 @@
      opt=o;results=[];cnt=0;paused=false;stopped=false;saved=false;
      let doc,href;
      try{doc=OP.document;href=OP.location.href;}catch(e){alert("원래 스케줄 페이지를 찾을 수 없어요. 스케줄 페이지에서 북마크를 다시 눌러 주세요.");return;}
+     let dayFrame=null;
+     if(!/1-돌1/.test(ns(doc.body?doc.body.textContent:""))){
+      // 고객관리·월스케줄에서 연 경우: 일스케줄 페이지를 숨겨서 열고 날짜 주소 모양을 알아냄
+      const n=document.getElementById("info");if(n)n.textContent="⏳ 일스케줄 페이지 확인 중...";
+      dayFrame=document.createElement("iframe");dayFrame.style.cssText="position:fixed;left:-30000px;top:0;width:2200px;height:4000px;border:0;visibility:hidden";
+      await new Promise(res=>{let done=false;const fin=async()=>{if(done)return;done=true;for(let i=0;i<50;i++){try{if(/1-돌1/.test(ns(dayFrame.contentDocument.body.textContent)))break;}catch(e){}await sleep(100);}res();};dayFrame.onload=fin;setTimeout(fin,15000);dayFrame.src=new URL("/schedule2n.htm",href).href;document.documentElement.appendChild(dayFrame);});
+      try{doc=dayFrame.contentDocument;href=dayFrame.contentWindow.location.href;}catch(e){}
+     }
      const DAY_FROM=o.ab?10*60:10*60+20;
      const ym=curYM(doc)||{y:new Date().getFullYear(),m:new Date().getMonth()+1};
      const urlFrom=el=>{
@@ -205,6 +213,7 @@
      for(let y=o.a[0],m=o.a[1];y*12+m<=o.b[0]*12+o.b[1];m===12?(y++,m=1):m++){const last=new Date(y,m,0).getDate();for(let d=1;d<=last;d++){if(!SKIP_WEEKDAYS.includes(new Date(y,m-1,d).getDay()))dates.push([y,m,d]);}}
      total=dates.length;
      layout();
+     if(dayFrame)dayFrame.remove();
      if(!makeUrl(ym.y,ym.m,1)){stopped=true;layout();render();document.getElementById("list").innerHTML=`<div class="day err"><b>❓ 날짜 주소 모양을 알아내지 못했어요.</b>달력에서 날짜 하나를 눌렀을 때 주소창 주소를 알려주세요.</div>`;console.log("base:",base);return;}
      render();
      const toMin=t=>{const m=t.match(/^(\d{1,2}):(\d{2})$/);if(!m)return null;let h=+m[1];if(h<8)h+=12;return h*60+ +m[2];};
