@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.13
+// @version      1.0.14
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.13",CHANGES=["🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요 (탭마다 1개만) (1.0.13)","🔍 버튼: 혼자 움직이던 문제·새 창마다 늘어나던 문제 수정, 작게 접기(–) 추가 (1.0.12)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.15",CHANGES=["🔍 버튼이 고객관리·월스케줄 화면에서도 뜨도록 감지 보강 (1.0.15)","🔍 버튼이 위쪽 메뉴(고객관리·월스케줄·일스케줄)를 눌렀을 때 뜨지 않던 문제 수정 (1.0.14)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요 (탭마다 1개만) (1.0.13)","🔍 버튼: 혼자 움직이던 문제·새 창마다 늘어나던 문제 수정, 작게 접기(–) 추가 (1.0.12)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -366,13 +366,22 @@
     const cur = new URL(location.href);
     for (const d of navDocs()) {
       for (const a of d.querySelectorAll("a[href]")) {
-        if (!TABS.includes((a.textContent || "").replace(/\s/g, ""))) continue;
+        const label = [a.textContent, a.title, ...[...a.querySelectorAll("img")].map(i => (i.alt || "") + (i.title || ""))].join("").replace(/\s|NEW|new/g, "");
+        if (!TABS.some(t => label === t || (label.includes(t) && label.length <= t.length + 4))) continue;
         const h = a.getAttribute("href") || "";
         if (/^(javascript:|#)/i.test(h)) continue;
         try { if (sameTab(new URL(h, d.baseURI || location.href), cur)) return true; } catch (e) {}
       }
     }
-    return false;
+    // 메뉴가 클릭(onclick)으로 이동하는 경우: 위쪽 메뉴에 세 탭 글자가 모두 보이면 표시
+    for (const d of navDocs()) {
+      const t = txtOf(d) + [...d.querySelectorAll("img[alt],img[title]")].map(i => (i.alt || "") + (i.title || "")).join("").replace(/\s/g, "");
+      if (TABS.every(x => t.includes(x))) return true;
+    }
+    // 메뉴가 그림이라 글자로 못 찾는 경우: 스케줄·고객 관련 주소면 표시
+    if (/schedule|sch|cust|member|client|gogaek|guest/i.test(location.pathname)) return true;
+    // 그래도 못 찾으면: 큰 메인 창(팝업 아님)이면 표시 — 탭마다 1개만
+    return window === window.top && !window.opener;
   };
   const isSmallPopup = () => window === window.top && !!window.opener && window.innerWidth < 700;
  
