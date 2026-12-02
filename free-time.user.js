@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.14
+// @version      1.0.15
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
