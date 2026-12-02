@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.17
+// @version      1.0.19
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.17",CHANGES=["고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.19",CHANGES=["돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -25,7 +25,7 @@
     const W="일월화수목금토";
     document.title="빈 시간 찾기";
     const st=document.createElement("style");
-    st.textContent="body{font-family:'Malgun Gothic',sans-serif;font-size:13px;margin:0;background:#fafafa}#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#bar button{padding:4px 12px;font-size:13px;cursor:pointer}#info{margin-left:8px;color:#333}#wrap{display:flex;gap:14px;padding:10px 12px;align-items:flex-start}#cals{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 auto;max-width:560px}#list{flex:1;column-width:240px;column-gap:14px}.day{break-inside:avoid;margin:0 0 8px;padding:6px 8px;border-left:4px solid #43a047;background:#f1f8f1;border-radius:4px}.day.err{border-color:#bbb;background:#f3f3f3}.day b{display:block;margin-bottom:2px}.row{display:flex;gap:8px}.row .r{min-width:80px;color:#2e7d32;font-weight:bold}.row .m{color:#888}.cal{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px}.cal .t{text-align:center;font-weight:bold;margin-bottom:3px}.grid{display:grid;grid-template-columns:repeat(7,26px);gap:2px;font-size:11px;text-align:center}.grid div{line-height:22px;border-radius:3px}#form{max-width:460px;margin:30px auto;padding:18px 22px;font-size:15px;line-height:2.1;background:#fff;border:2px solid #555;border-radius:12px}.hl{outline:3px solid #ff9800!important;outline-offset:-1px;background:#fff3e0!important}.grid div[data-k],.day[data-k]{cursor:pointer}#legend{color:#888;font-size:12px;padding:0 12px 10px}";
+    st.textContent="body{font-family:'Malgun Gothic',sans-serif;font-size:13px;margin:0;background:#fafafa}#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#bar button{padding:4px 12px;font-size:13px;cursor:pointer}#info{margin-left:8px;color:#333}#wrap{display:flex;gap:14px;padding:10px 12px;align-items:flex-start}#cals{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 auto;max-width:560px}#list{flex:1;column-width:240px;column-gap:14px}.day{break-inside:avoid;margin:0 0 8px;padding:6px 8px;border-left:4px solid #43a047;background:#f1f8f1;border-radius:4px}.day.err{border-color:#bbb;background:#f3f3f3}.day b{display:block;margin-bottom:2px}.row{display:flex;gap:8px}.row .r{min-width:80px;color:#2e7d32;font-weight:bold}.row .m{color:#888}.cal{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px}.cal .t{text-align:center;font-weight:bold;margin-bottom:3px}.grid{display:grid;grid-template-columns:repeat(7,26px);gap:2px;font-size:11px;text-align:center}.grid div{line-height:22px;border-radius:3px}#form{max-width:440px;margin:8px auto;padding:10px 14px;font-size:14px;line-height:1.8;background:#fff;border:2px solid #555;border-radius:12px}.hl{outline:3px solid #ff9800!important;outline-offset:-1px;background:#fff3e0!important}.grid div[data-k],.day[data-k]{cursor:pointer}#legend{color:#888;font-size:12px;padding:0 12px 10px}#fun{position:relative;height:64px;margin:8px 12px 0;background:linear-gradient(#e3f2fd,#fff);border:1px solid #e0e0e0;border-radius:10px;overflow:hidden}#fun .trk{position:absolute;left:10px;right:50px;bottom:12px;height:6px;background:#e0e0e0;border-radius:3px}#fun .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#66bb6a;border-radius:3px;transition:width .4s}#fun .rn{position:absolute;bottom:16px;left:0;font-size:28px;transition:left .4s;transform:translateX(-50%)}#fun .rn span{display:inline-block;transform:scaleX(-1);animation:ffRun .35s infinite alternate ease-in-out}#fun.pz .rn span{animation:ffSit 1.2s infinite ease-in-out}#fun.dn .rn span{animation:ffDance .5s infinite alternate ease-in-out;transform:none}#fun .goal{position:absolute;right:12px;bottom:12px;font-size:24px}#fun .msg{position:absolute;left:12px;top:6px;font-size:12px;color:#555}#fun .dust{position:absolute;bottom:14px;font-size:12px;opacity:.6;animation:ffDust .7s infinite}#fun.pz .dust,#fun.dn .dust{display:none}@keyframes ffRun{from{transform:scaleX(-1) translateY(0) rotate(-6deg)}to{transform:scaleX(-1) translateY(-10px) rotate(6deg)}}@keyframes ffSit{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-2px)}}@keyframes ffDance{from{transform:rotate(-15deg) translateY(0)}to{transform:rotate(15deg) translateY(-8px)}}@keyframes ffDust{from{transform:translateX(0);opacity:.6}to{transform:translateX(-14px);opacity:0}}";
     document.head.appendChild(st);
     const pageCache=new Map();let fastOK=null;
     let hov=null;
@@ -119,6 +119,18 @@
       l+=`<div class="day" data-k="${o.y}-${o.m}-${o.d}"><b>✅ ${dd}</b>`+o.gaps.map(g=>`<div class="row"><span class="r">${esc(g.room)}</span><span>${g.from} ~ ${g.to}</span><span class="m">(${g.min}분)</span></div>`+(g.mu?`<div style="color:#6a1b9a;font-size:12px;padding-left:4px">↳ 메이크업 ${esc(g.mu)}</div>`:"")).join("")+`</div>`;
      });
      document.getElementById("list").innerHTML=l;
+     {const fu=document.getElementById("fun");
+      if(fu){
+       const pct=total?Math.min(100,cnt/total*100):0,trk=fu.querySelector(".trk"),x=trk.offsetLeft+trk.offsetWidth*pct/100;
+       fu.querySelector(".fill").style.width=pct+"%";
+       fu.querySelector(".rn").style.left=x+"px";fu.querySelector(".dust").style.left=(x-26)+"px";
+       const done=!saved&&total&&(cnt>=total||stopped)&&!fu.dataset.gone;
+       fu.className=paused?"pz":done?"dn":"";
+       fu.querySelector(".rn span").textContent=paused?"🧘":done?"🕺":"🏃";
+       fu.querySelector(".msg").textContent=paused?`잠깐 쉬는 중... (${cnt}/${total}일)`:done?(cnt<total?`⏹ 멈췄어요 · 빈 곳 있는 날 ${hit}일`:`🎉 다 찾았어요! 빈 곳 있는 날 ${hit}일`):`찾는 중 · ${cnt}/${total}일 (${Math.round(pct)}%)`;
+       if(saved)fu.style.display="none";
+       if(done&&!fu.dataset.t)fu.dataset.t=setTimeout(()=>{fu.dataset.gone=1;fu.style.display="none";},6000);
+      }}
      if(hov)setHl(hov,false);
      paint();
     };
@@ -136,6 +148,8 @@
      const f=document.createElement("div");f.id="form";
      f.innerHTML=`<b>빈 시간 찾기</b> (월·화 제외)<br>찾는 방법: <select id="ff-mode"><option value="A">① 필요한 시간으로 찾기</option><option value="B">② 원하는 시간대로 찾기</option></select><br>시작: <select id="ff-a">${ymOpts()}</select><br>끝: <select id="ff-b">${ymOpts()}</select><br><div id="ff-pa">필요한 시간: <select id="ff-m">${minOpts}</select> 이상 (<span id="ff-win">10:20</span>~19:00 안에서)</div><div id="ff-pb" style="display:none">시간대: <select id="ff-s">${tOpts(14*60)}</select> ~ <select id="ff-e">${tOpts(16*60)}</select> 안에서<br>필요한 시간: <select id="ff-mb">${minOpts}</select> 이상</div><label><input type="checkbox" id="ff-x9"> 9-+주, 10-빌+주도 포함</label><br><label><input type="checkbox" id="ff-ab"> 아반포함 (10:00부터 확인)</label><br><label><input type="checkbox" id="ff-mu60"> 1시간 여유 (메이크업)</label><br><label><input type="checkbox" id="ff-mu90"> 1시간30분 여유 (메이크업+피팅)</label><br><button id="ff-go" style="padding:4px 16px">찾기</button> <button id="ff-x">취소</button>`+`<div style="margin-top:10px;padding-top:6px;border-top:1px solid #eee;font-size:11px;line-height:1.5;color:#888">버전 ${VER}<br>${CHANGES.map(c=>"· "+c).join("<br>")}</div>`+(last?` <button id="ff-last">📂 지난 결과 보기</button><div style="font-size:12px;color:#888">지난 결과: ${new Date(last.at).toLocaleString()}</div>`:"");
      document.body.appendChild(f);
+     const fit=()=>{try{const r=f.getBoundingClientRect();window.resizeTo(Math.max(420,Math.ceil(r.width)+40+(window.outerWidth-window.innerWidth)),Math.min(screen.availHeight,Math.ceil(r.bottom)+24+(window.outerHeight-window.innerHeight)));}catch(e){}};
+     fit();setTimeout(fit,50);
      const q=id=>f.querySelector("#"+id);
      const setMode=()=>{const b=q("ff-mode").value==="B";q("ff-pa").style.display=b?"none":"";q("ff-pb").style.display=b?"":"none";};
      q("ff-mode").onchange=setMode;
@@ -153,7 +167,8 @@
      };
     };
     const layout=()=>{
-     document.body.innerHTML=`<div id="bar"><button id="b-p">⏸ 일시정지</button><button id="b-s">⏹ 중지</button><button id="b-a">🔁 조건 바꿔 다시 찾기</button><button id="b-c">닫기</button><span id="info"></span></div><div id="wrap"><div id="cals"></div><div id="list"></div></div><div id="legend">달력 색: 초록=있음 / 빨강=없음 / 진회색=확인 실패 / 흐린 칸=월·화 제외 · 날짜에 마우스를 올리면 강조되고, 클릭하면 스케줄표가 그 날짜로 이동하고 빈 시간(주황 테두리)·메이크업(보라 점선)이 표시돼요 · 이 창은 원래 페이지를 새로고침하거나 이동해도 남아 있어요</div>`;
+     try{if(window.outerWidth<1000)window.resizeTo(Math.min(screen.availWidth,1150),Math.min(screen.availHeight,800));}catch(e){}
+     document.body.innerHTML=`<div id="bar"><button id="b-p">⏸ 일시정지</button><button id="b-s">⏹ 중지</button><button id="b-a">🔁 조건 바꿔 다시 찾기</button><button id="b-c">닫기</button><span id="info"></span></div><div id="fun"><div class="msg"></div><div class="trk"><div class="fill"></div></div><div class="dust">💨</div><div class="rn"><span>🏃</span></div><div class="goal">🏁</div></div><div id="wrap"><div id="cals"></div><div id="list"></div></div><div id="legend">달력 색: 초록=있음 / 빨강=없음 / 진회색=확인 실패 / 흐린 칸=월·화 제외 · 날짜에 마우스를 올리면 강조되고, 클릭하면 스케줄표가 그 날짜로 이동하고 빈 시간(주황 테두리)·메이크업(보라 점선)이 표시돼요 · 이 창은 원래 페이지를 새로고침하거나 이동해도 남아 있어요</div>`;
      const b=id=>document.getElementById(id);
      const wrap=b("wrap");
      wrap.addEventListener("mouseover",e=>{const t=e.target.closest("[data-k]");if(!t){if(hov)setHl(null);return;}if(t.dataset.k!==hov)setHl(t.dataset.k,!t.classList.contains("day"));});
@@ -335,9 +350,9 @@
     window.__ffAlive=true;
     showForm(null);
     };
-    let w=window.open("","freeTimeFinder","width=1250,height=850");
+    let w=window.open("","freeTimeFinder","width=480,height=560");
     if(!w){alert("팝업이 막혔어요. 주소창 오른쪽의 팝업 차단 아이콘을 눌러 '항상 허용'으로 바꾼 뒤 다시 눌러 주세요.");return;}
-    if(w.__ffAlive){let same=false;try{same=w.opener===window;}catch(e){}if(same){w.focus();return;}w.close();w=window.open("","freeTimeFinder","width=1250,height=850");if(!w)return;}
+    if(w.__ffAlive){let same=false;try{same=w.opener===window;}catch(e){}if(same){w.focus();return;}w.close();w=window.open("","freeTimeFinder","width=480,height=560");if(!w)return;}
     w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>빈 시간 찾기</title></head><body></body></html>');w.document.close();
     const sc=w.document.createElement("script");sc.textContent="("+main.toString()+")();";w.document.body.appendChild(sc);
     w.focus();
