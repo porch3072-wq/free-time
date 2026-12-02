@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.12
+// @version      1.0.13
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.12",CHANGES=["🔍 버튼: 혼자 움직이던 문제·새 창마다 늘어나던 문제 수정, 작게 접기(–) 추가 (1.0.12)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.13",CHANGES=["🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요 (탭마다 1개만) (1.0.13)","🔍 버튼: 혼자 움직이던 문제·새 창마다 늘어나던 문제 수정, 작게 접기(–) 추가 (1.0.12)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -192,7 +192,7 @@
      const fmts=[[/20\d\d-\d\d-\d\d/,(y,m,d)=>`${y}-${p2(m)}-${p2(d)}`],[/20\d\d\/\d\d\/\d\d/,(y,m,d)=>`${y}/${p2(m)}/${p2(d)}`],[/20\d\d\.\d\d\.\d\d/,(y,m,d)=>`${y}.${p2(m)}.${p2(d)}`],[/20\d\d[01]\d[0-3]\d/,(y,m,d)=>`${y}${p2(m)}${p2(d)}`]];
      const baseCell=dayCellOf(calTableOf(doc),10);
      const base=(baseCell&&urlFrom(baseCell.querySelector("a,[onclick]")||baseCell))||href;
-     const makeUrl=(y,m,d)=>{
+     let makeUrl=(y,m,d)=>{
       for(const [re,f] of fmts)if(re.test(base))return base.replace(re,f(y,m,d));
       if(baseCell){
        const u=new URL(base);const keys={};
@@ -205,7 +205,15 @@
      for(let y=o.a[0],m=o.a[1];y*12+m<=o.b[0]*12+o.b[1];m===12?(y++,m=1):m++){const last=new Date(y,m,0).getDate();for(let d=1;d<=last;d++){if(!SKIP_WEEKDAYS.includes(new Date(y,m-1,d).getDay()))dates.push([y,m,d]);}}
      total=dates.length;
      layout();
-     if(!makeUrl(ym.y,ym.m,1)){stopped=true;layout();render();document.getElementById("list").innerHTML=`<div class="day err"><b>❓ 날짜 주소 모양을 알아내지 못했어요.</b>달력에서 날짜 하나를 눌렀을 때 주소창 주소를 알려주세요.</div>`;console.log("base:",base);return;}
+     const TPL_KEY="ffUrlTpl",onDay=/1-돌1/.test(ns(doc.body?doc.body.textContent:""));
+     const fill=(t,y,m,d)=>{[["\u2462",y,false],["\u2460",m,true],["\u2461",d,true]].forEach(([c,v,pd])=>{const e=encodeURIComponent(c);if(pd)t=t.split("0"+c).join(p2(v)).split("0"+e).join(p2(v));t=t.split(c).join(String(v)).split(e).join(String(v));});return t;};
+     let tpl=null;try{const t0=makeUrl("\u2462","\u2460","\u2461");if(t0&&t0!==makeUrl(2000,1,1))tpl=t0;}catch(e){}
+     let savedTpl=null;try{savedTpl=localStorage.getItem(TPL_KEY);}catch(e){}
+     if(!onDay&&savedTpl)tpl=savedTpl;
+     if(!tpl&&savedTpl)tpl=savedTpl;
+     const makeUrl0=makeUrl;
+     if(tpl)makeUrl=(y,m,d)=>fill(tpl,y,m,d);
+     if(!makeUrl(ym.y,ym.m,1)){stopped=true;layout();render();document.getElementById("list").innerHTML=onDay?`<div class="day err"><b>❓ 날짜 주소 모양을 알아내지 못했어요.</b>달력에서 날짜 하나를 눌렀을 때 주소창 주소를 알려주세요.</div>`:`<div class="day err"><b>❓ 처음 한 번은 '일스케줄' 화면에서 찾기를 해 주세요.</b>그 다음부터는 고객관리·월스케줄 화면에서도 바로 찾을 수 있어요.</div>`;console.log("base:",base);return;}
      render();
      const toMin=t=>{const m=t.match(/^(\d{1,2}):(\d{2})$/);if(!m)return null;let h=+m[1];if(h<8)h+=12;return h*60+ +m[2];};
      const isEmpty=td=>{const v=(td.innerText||td.textContent||"").replace(/\d{1,2}:\d{2}/g,"").replace(/[\s\-~:·.,]/g,"");return v==="";};
@@ -322,6 +330,7 @@
      await Promise.all(Array.from({length:PAR},work));
      if(runId!==myRun)return;
      stopped=true;save();layout();render();
+     try{if(tpl&&onDay&&results.some(r=>r.gaps))localStorage.setItem(TPL_KEY,tpl);}catch(e){}
     };
     window.__ffAlive=true;
     showForm(null);
@@ -338,9 +347,33 @@
   // ===== 🔍 버튼 (1.0.12: 위치 고정·중복 방지·작게 접기) =====
   const POS_KEY = "ffBtnPos2", MINI_KEY = "ffBtnMini", LOCK_KEY = "ffBtnLock";
   const WRAP_ID = "ff-open-wrap";
-  const txtOf = d => ((d && d.body && d.body.innerText) || "").replace(/\s/g, "");
-  // 스케줄표(1-돌1 칸)가 있는 페이지에서만 버튼 표시 (날짜 선택 달력만 있는 팝업 창 제외)
-  const isSchedule = () => /1-돌1/.test(txtOf(document));
+  const txtOf = d => ((d && d.body && d.body.textContent) || "").replace(/\s/g, "");
+  // 표시할 화면: 위쪽 메뉴의 '고객관리' / '월스케줄' / '일스케줄'
+  const TABS = ["고객관리", "월스케줄", "일스케줄"];
+  const DATEISH = /^(\d{1,4}|20\d\d[-./]?\d\d[-./]?\d\d)$/;
+  const sameTab = (a, cur) => {
+    if (a.origin !== cur.origin || a.pathname !== cur.pathname) return false;
+    for (const [k, v] of a.searchParams) { if (DATEISH.test(v)) continue; if (cur.searchParams.get(k) !== v) return false; }
+    return true;
+  };
+  const navDocs = () => {
+    const ds = [document];
+    try { const t = window.top.document; if (t !== document) ds.push(t); for (let i = 0; i < window.top.frames.length; i++) { try { const d = window.top.frames[i].document; if (!ds.includes(d)) ds.push(d); } catch (e) {} } } catch (e) {}
+    return ds;
+  };
+  const isSchedule = () => {
+    if (/1-돌1/.test(txtOf(document))) return true; // 일스케줄
+    const cur = new URL(location.href);
+    for (const d of navDocs()) {
+      for (const a of d.querySelectorAll("a[href]")) {
+        if (!TABS.includes((a.textContent || "").replace(/\s/g, ""))) continue;
+        const h = a.getAttribute("href") || "";
+        if (/^(javascript:|#)/i.test(h)) continue;
+        try { if (sameTab(new URL(h, d.baseURI || location.href), cur)) return true; } catch (e) {}
+      }
+    }
+    return false;
+  };
   const isSmallPopup = () => window === window.top && !!window.opener && window.innerWidth < 700;
  
   // 한 탭(최상위 창)에 버튼 1개만: 프레임이 여러 개면 먼저 차지한 프레임만 표시
@@ -448,11 +481,16 @@
   // 페이지가 늦게 그려지거나 내용이 바뀌어도 버튼은 항상 1개
   if (window.__ffBtnTimer) clearInterval(window.__ffBtnTimer);
   addBtn();
-  let tries = 0;
+  let tries = 0, lastHref = location.href;
   window.__ffBtnTimer = setInterval(() => {
-    if (document.getElementById(WRAP_ID)) { removeDupes(); return; }
-    addBtn();
-    if (++tries > 120) { clearInterval(window.__ffBtnTimer); window.__ffBtnTimer = 0; }
+    const w = document.getElementById(WRAP_ID);
+    if (w) {
+      removeDupes();
+      if (location.href !== lastHref) { lastHref = location.href; if (!isSchedule()) { w.remove(); try { if (window.top.__ffBtnOwner === window) window.top.__ffBtnOwner = null; } catch (e) {} } }
+      return;
+    }
+    if (location.href !== lastHref) { lastHref = location.href; tries = 0; }
+    if (tries++ < 60) addBtn();
   }, 1000);
 })();
  
