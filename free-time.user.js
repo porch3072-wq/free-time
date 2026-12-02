@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.11
+// @version      1.0.12
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -10,11 +10,11 @@
 // @updateURL    https://raw.githubusercontent.com/porch3072-wq/free-time/main/free-time.user.js
 // @downloadURL  https://raw.githubusercontent.com/porch3072-wq/free-time/main/free-time.user.js
 // ==/UserScript==
-
+ 
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.11",CHANGES=["🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.12",CHANGES=["🔍 버튼: 혼자 움직이던 문제·새 창마다 늘어나던 문제 수정, 작게 접기(–) 추가 (1.0.12)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -334,91 +334,125 @@
     w.focus();
     setTimeout(()=>{if(!w.__ffAlive)alert("팝업 창에서 코드가 실행되지 않았어요. 화면을 캡처해서 알려주세요.");},800);
   };
-
-  const isSchedule = () => {
-    const txt = (document.body && document.body.innerText || "").replace(/\s/g, "");
-    return /일월화수목금토/.test(txt) || /1-돌1/.test(txt);
+ 
+  // ===== 🔍 버튼 (1.0.12: 위치 고정·중복 방지·작게 접기) =====
+  const POS_KEY = "ffBtnPos2", MINI_KEY = "ffBtnMini", LOCK_KEY = "ffBtnLock";
+  const WRAP_ID = "ff-open-wrap";
+  const txtOf = d => ((d && d.body && d.body.innerText) || "").replace(/\s/g, "");
+  // 스케줄표(1-돌1 칸)가 있는 페이지에서만 버튼 표시 (날짜 선택 달력만 있는 팝업 창 제외)
+  const isSchedule = () => /1-돌1/.test(txtOf(document));
+  const isSmallPopup = () => window === window.top && !!window.opener && window.innerWidth < 700;
+ 
+  // 한 탭(최상위 창)에 버튼 1개만: 프레임이 여러 개면 먼저 차지한 프레임만 표시
+  const claim = () => {
+    let top;
+    try { top = window.top; void top.document; } catch (e) { return window === window.top; }
+    try { if (top.location.href === "about:blank") return false; } catch (e) {} // 빈 시간 찾기 창 안의 숨은 프레임
+    const owner = top.__ffBtnOwner;
+    if (owner && owner !== window) {
+      try { if (!owner.closed && owner.document.getElementById(WRAP_ID)) return false; } catch (e) {}
+    }
+    top.__ffBtnOwner = window;
+    return true;
   };
-  const POS_KEY = "ffBtnPos", LOCK_KEY = "ffBtnLock";
+ 
+  const removeDupes = () => {
+    const all = document.querySelectorAll("#" + WRAP_ID);
+    for (let i = 1; i < all.length; i++) all[i].remove();
+  };
+ 
   const addBtn = () => {
-    if (!document.body || document.getElementById("ff-open-wrap")) return true;
-    if (!isSchedule()) return false;
+    if (!document.body) return false;
+    removeDupes();
+    if (document.getElementById(WRAP_ID)) return true;
+    if (!isSchedule() || isSmallPopup()) return false;
+    if (!claim()) return true; // 다른 프레임에 이미 있음
+ 
     const wrap = document.createElement("div");
-    wrap.id = "ff-open-wrap";
-    wrap.style.cssText = "position:fixed;right:20px;bottom:20px;z-index:2147483647;display:flex;align-items:center;gap:4px";
-    const mini = "width:26px;height:26px;padding:0;font-size:13px;line-height:24px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer;opacity:0;transition:opacity .15s;box-shadow:0 1px 3px rgba(0,0,0,.15)";
-    const move = document.createElement("button");
-    move.textContent = "✋"; move.title = "끌어서 옮기기"; move.style.cssText = mini + ";cursor:grab;touch-action:none";
-    const lock = document.createElement("button");
-    lock.style.cssText = mini;
+    wrap.id = WRAP_ID;
+    wrap.style.cssText = "position:fixed;right:20px;bottom:20px;z-index:2147483647;display:flex;align-items:center;gap:4px;opacity:.6;transition:opacity .15s";
+    const miniCss = "width:24px;height:24px;padding:0;font-size:12px;line-height:22px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15);display:none";
+    const mk = (t, title) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.title = title; b.style.cssText = miniCss; return b; };
+    const move = mk("✋", "끌어서 옮기기 (더블클릭: 원래 자리로)");
+    move.style.cursor = "grab"; move.style.touchAction = "none";
+    const lock = mk("🔒", "");
+    const fold = mk("", "");
     const btn = document.createElement("button");
-    btn.id = "ff-open-btn";
-    btn.textContent = "🔍 빈 시간 찾기";
-    btn.style.cssText = "padding:10px 16px;font-size:14px;font-weight:bold;border:1px solid #43a047;border-radius:10px;background:#e8f5e9;color:#1b5e20;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)";
-    btn.onclick = openFinder;
-    wrap.append(move, lock, btn);
+    btn.type = "button"; btn.id = "ff-open-btn"; btn.onclick = openFinder;
+    wrap.append(move, lock, fold, btn);
     document.body.appendChild(wrap);
-
-    let locked = localStorage.getItem(LOCK_KEY) !== "0";
-    const showLock = () => {
+ 
+    let mini = localStorage.getItem(MINI_KEY) !== "0";   // 기본: 작게
+    let locked = localStorage.getItem(LOCK_KEY) !== "0"; // 기본: 잠금
+    let hover = false, dragging = false;
+    const draw = () => {
+      btn.textContent = mini ? "🔍" : "🔍 빈 시간 찾기";
+      btn.title = "빈 시간 찾기";
+      btn.style.cssText = mini
+        ? "width:36px;height:36px;padding:0;font-size:16px;border:1px solid #43a047;border-radius:50%;background:#e8f5e9;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)"
+        : "padding:8px 14px;font-size:13px;font-weight:bold;border:1px solid #43a047;border-radius:10px;background:#e8f5e9;color:#1b5e20;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)";
+      fold.textContent = mini ? "↔" : "–";
+      fold.title = mini ? "크게 보기" : "작게 접기";
       lock.textContent = locked ? "🔒" : "🔓";
-      lock.title = locked ? "잠김 (눌러서 풀기)" : "풀림 (눌러서 잠그기)";
-      move.style.display = locked ? "none" : "";
+      lock.title = locked ? "위치 잠김 (눌러서 풀기)" : "위치 풀림 (눌러서 잠그기)";
+      const show = hover || dragging;
+      lock.style.display = fold.style.display = show ? "" : "none";
+      move.style.display = show && !locked ? "" : "none";
+      wrap.style.opacity = show ? "1" : ".6";
     };
-    showLock();
-    lock.onclick = () => { locked = !locked; localStorage.setItem(LOCK_KEY, locked ? "1" : "0"); showLock(); };
-
-    const showMini = v => { move.style.opacity = lock.style.opacity = v ? "1" : "0"; };
-    wrap.addEventListener("mouseenter", () => showMini(true));
-    wrap.addEventListener("mouseleave", () => { if (!dragging) showMini(false); });
-
-    const clamp = (x, y) => {
-      const r = wrap.getBoundingClientRect();
-      return [Math.min(Math.max(0, x), window.innerWidth - r.width), Math.min(Math.max(0, y), window.innerHeight - r.height)];
+ 
+    // 위치: 오른쪽·아래 기준 거리로 저장 → 창 크기가 달라도 같은 모서리에 붙어 있음.
+    // 창 크기가 바뀌면 화면 안으로만 보이게 하고, 저장은 직접 끌었을 때만.
+    let pos = { r: 20, b: 20 };
+    try { const p = JSON.parse(localStorage.getItem(POS_KEY) || "null"); if (p && isFinite(p.r) && isFinite(p.b)) pos = p; } catch (e) {}
+    const place = () => {
+      const w = wrap.offsetWidth || 40, h = wrap.offsetHeight || 40;
+      const r = Math.min(Math.max(0, pos.r), Math.max(0, window.innerWidth - w));
+      const b = Math.min(Math.max(0, pos.b), Math.max(0, window.innerHeight - h));
+      wrap.style.right = r + "px"; wrap.style.bottom = b + "px"; wrap.style.left = "auto"; wrap.style.top = "auto";
     };
-    const place = (x, y) => {
-      [x, y] = clamp(x, y);
-      wrap.style.left = x + "px"; wrap.style.top = y + "px"; wrap.style.right = "auto"; wrap.style.bottom = "auto";
-      return [x, y];
-    };
-    try { const p = JSON.parse(localStorage.getItem(POS_KEY) || "null"); if (p) place(p.x, p.y); } catch (e) {}
-    window.addEventListener("resize", () => {
-      if (wrap.style.left) { const [x, y] = place(parseFloat(wrap.style.left), parseFloat(wrap.style.top)); localStorage.setItem(POS_KEY, JSON.stringify({ x, y })); }
-    });
-
-    let dragging = false, dx = 0, dy = 0;
+    draw(); place();
+ 
+    wrap.addEventListener("mouseenter", () => { hover = true; draw(); place(); });
+    wrap.addEventListener("mouseleave", () => { hover = false; if (!dragging) { draw(); place(); } });
+    lock.onclick = () => { locked = !locked; localStorage.setItem(LOCK_KEY, locked ? "1" : "0"); draw(); };
+    fold.onclick = () => { mini = !mini; localStorage.setItem(MINI_KEY, mini ? "1" : "0"); draw(); place(); };
+    move.ondblclick = () => { pos = { r: 20, b: 20 }; localStorage.setItem(POS_KEY, JSON.stringify(pos)); place(); };
+    window.addEventListener("resize", place);
+ 
+    let sx = 0, sy = 0, s0 = null;
     move.addEventListener("pointerdown", e => {
       if (locked) return;
       e.preventDefault();
-      const r = wrap.getBoundingClientRect();
-      dx = e.clientX - r.left; dy = e.clientY - r.top;
+      sx = e.clientX; sy = e.clientY; s0 = { ...pos };
       dragging = true; move.style.cursor = "grabbing";
       move.setPointerCapture(e.pointerId);
     });
-    move.addEventListener("pointermove", e => { if (dragging) place(e.clientX - dx, e.clientY - dy); });
+    move.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      pos = { r: s0.r - (e.clientX - sx), b: s0.b - (e.clientY - sy) };
+      place();
+    });
     const end = () => {
       if (!dragging) return;
       dragging = false; move.style.cursor = "grab";
-      const r = wrap.getBoundingClientRect();
-      localStorage.setItem(POS_KEY, JSON.stringify({ x: r.left, y: r.top }));
+      pos = { r: parseFloat(wrap.style.right) || 0, b: parseFloat(wrap.style.bottom) || 0 };
+      localStorage.setItem(POS_KEY, JSON.stringify(pos));
+      draw();
     };
     move.addEventListener("pointerup", end);
     move.addEventListener("pointercancel", end);
     return true;
   };
-  const innerFrame = (() => {
-    if (window === window.top) return false;
-    try {
-      const pd = window.parent.document;
-      if (window.parent.location.href === "about:blank") return true;
-      if (pd.getElementById("ff-open-wrap")) return true;
-      const txt = (pd.body && pd.body.innerText || "").replace(/\s/g, "");
-      return /일월화수목금토/.test(txt) || /1-돌1/.test(txt);
-    } catch (e) { return false; }
-  })();
-  if (innerFrame) return;
-  if (!addBtn()) {
-    let tries = 0;
-    const timer = setInterval(() => { if (addBtn() || ++tries > 30) clearInterval(timer); }, 500);
-  }
+ 
+  // 페이지가 늦게 그려지거나 내용이 바뀌어도 버튼은 항상 1개
+  if (window.__ffBtnTimer) clearInterval(window.__ffBtnTimer);
+  addBtn();
+  let tries = 0;
+  window.__ffBtnTimer = setInterval(() => {
+    if (document.getElementById(WRAP_ID)) { removeDupes(); return; }
+    addBtn();
+    if (++tries > 120) { clearInterval(window.__ffBtnTimer); window.__ffBtnTimer = 0; }
+  }, 1000);
 })();
+ 
