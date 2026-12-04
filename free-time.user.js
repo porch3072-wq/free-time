@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.19
+// @version      1.0.20
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.19",CHANGES=["돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.20",CHANGES=["내일부터 찾아요 (오늘·지난 날짜 제외), 달력에 오늘 ▶ 표시 (1.0.20)","돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -103,9 +103,11 @@
       for(let d=1;d<=last;d++){
        const wd=new Date(y,m-1,d).getDay(),o=byKey[`${y}-${m}-${d}`];
        let bg="#fff",fg="#333",bd="1px solid #ddd",tip="확인 전";
+       const nw=new Date(),isT=y===nw.getFullYear()&&m===nw.getMonth()+1&&d===nw.getDate(),isP=new Date(y,m-1,d)<new Date(nw.getFullYear(),nw.getMonth(),nw.getDate()+1);
        if(SKIP_WEEKDAYS.includes(wd)){bg="#f3f3f3";fg="#bbb";tip="제외";}
+       else if(isP&&!o){bg="#f3f3f3";fg="#bbb";tip=isT?"오늘 (검색 안 함)":"지난 날짜";}
        else if(o){bg=colorOf(o);tip=msgOf(o);if(o.err){fg="#333";}else if(o.gaps.length){fg="#1b5e20";bd="1px solid #43a047";}else fg="#7f1d1d";}
-       g+=`<div${o&&o.gaps&&o.gaps.length?` data-k="${y}-${m}-${d}"`:""} title="${esc(tip)}" style="background:${bg};color:${fg};border:${bd};font-weight:${o&&o.gaps&&o.gaps.length?"bold":"normal"}">${d}</div>`;
+       g+=`<div${o&&o.gaps&&o.gaps.length?` data-k="${y}-${m}-${d}"`:""} title="${esc(isT?"오늘 · "+tip:tip)}" style="background:${bg};color:${fg};border:${bd};font-weight:${o&&o.gaps&&o.gaps.length?"bold":"normal"}${isT?";outline:2px solid #e53935;outline-offset:-1px":""}">${isT?`<span style="color:#e53935;font-size:9px">▶</span>`:""}${d}</div>`;
       }
       h+=g+`</div></div>`;
      }
@@ -225,7 +227,8 @@
       return null;
      };
      const dates=[];
-     for(let y=o.a[0],m=o.a[1];y*12+m<=o.b[0]*12+o.b[1];m===12?(y++,m=1):m++){const last=new Date(y,m,0).getDate();for(let d=1;d<=last;d++){if(!SKIP_WEEKDAYS.includes(new Date(y,m-1,d).getDay()))dates.push([y,m,d]);}}
+     const tmr=new Date();tmr.setHours(0,0,0,0);tmr.setDate(tmr.getDate()+1);
+     for(let y=o.a[0],m=o.a[1];y*12+m<=o.b[0]*12+o.b[1];m===12?(y++,m=1):m++){const last=new Date(y,m,0).getDate();for(let d=1;d<=last;d++){const dt=new Date(y,m-1,d);if(dt>=tmr&&!SKIP_WEEKDAYS.includes(dt.getDay()))dates.push([y,m,d]);}}
      total=dates.length;
      layout();
      if(dayFrame)dayFrame.remove();
