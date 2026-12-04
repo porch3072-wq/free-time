@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.20
+// @version      1.0.21
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.20",CHANGES=["내일부터 찾아요 (오늘·지난 날짜 제외), 달력에 오늘 ▶ 표시 (1.0.20)","돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.21",CHANGES=["찾는 중에 날짜를 눌러 이동하면 잠깐 검색을 멈추고 이동부터 해요 (1.0.21)","내일부터 찾아요 (오늘·지난 날짜 제외), 달력에 오늘 ▶ 표시 (1.0.20)","돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     const OP=window.opener;
     const p2=n=>String(n).padStart(2,"0");
@@ -30,7 +30,7 @@
     const pageCache=new Map();let fastOK=null;
     let hov=null;
     const setHl=(k,scroll)=>{document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));hov=k;if(!k)return;document.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.classList.add("hl");if(scroll&&e.classList.contains("day"))e.scrollIntoView({block:"nearest",behavior:"smooth"});});};
-    let painted=[],results=[],opt=null,runId=0,paused=false,stopped=false,queue=[],cnt=0,total=0,saved=false;
+    let painted=[],results=[],opt=null,runId=0,paused=false,holdUntil=0,stopped=false,queue=[],cnt=0,total=0,saved=false;
     const curYM=doc=>{const sels=[...doc.querySelectorAll("select")];const ms=sels.find(s=>s.options.length===12&&/^\d{1,2}$/.test(s.value));const ys=sels.find(s=>/^20\d\d$/.test(s.value));return ms&&ys?{y:+ys.value,m:+ms.value}:null;};
     const calTableOf=doc=>[...doc.querySelectorAll("table")].filter(t=>!t.querySelector("table")&&/일월화수목금토/.test(ns(t.textContent)))[0];
     const dayCellOf=(ct,d)=>{if(!ct)return null;const cells=[...ct.querySelectorAll("td")].filter(td=>ns(td.textContent)===String(d));if(!cells.length)return null;return d<15?cells[0]:cells[cells.length-1];};
@@ -180,7 +180,7 @@
       const o=results.find(x=>`${x.y}-${x.m}-${x.d}`===t.dataset.k);
       const note=msg=>{const n=document.getElementById("info");if(n){const sp=document.createElement("span");sp.style.cssText="margin-left:10px;color:#e65100;font-weight:bold";sp.textContent=msg;n.appendChild(sp);setTimeout(()=>sp.remove(),3000);}};
       if(!o||!o.url){note("이 날짜는 주소를 몰라서 이동할 수 없어요. 다시 찾기 후 눌러 주세요.");return;}
-      try{if(!OP||OP.closed)throw 0;focus=o;OP.location.href=o.url;OP.focus();note(`📅 ${o.m}/${o.d} 스케줄로 이동했어요`);}
+      try{if(!OP||OP.closed)throw 0;focus=o;holdUntil=Date.now()+6000;OP.location.href=o.url;OP.focus();{const t0=Date.now(),nm=u=>{try{return decodeURIComponent(String(u)).replace(/#.*$/,"");}catch(e){return String(u);}};const chk=()=>{if(holdUntil<Date.now())return;let ok=false;try{ok=nm(OP.location.href)===nm(o.url)&&OP.document.readyState==="complete";}catch(e){}if(ok&&Date.now()-t0>200){holdUntil=Date.now()+500;return;}setTimeout(chk,100);};setTimeout(chk,100);}note(`📅 ${o.m}/${o.d} 스케줄로 이동했어요`);}
       catch(err){note("원래 스케줄 창이 닫혀 있어요. 스케줄 페이지에서 다시 열어 주세요.");}
      });
      b("b-p").onclick=()=>{paused=!paused;b("b-p").textContent=paused?"▶ 계속":"⏸ 일시정지";render();};
@@ -338,6 +338,7 @@
      const work=async()=>{
       while(myQueue.length&&runId===myRun&&!stopped){
        while(paused&&!stopped&&runId===myRun)await sleep(200);
+        while(Date.now()<holdUntil&&!stopped&&runId===myRun)await sleep(100);
        if(stopped||runId!==myRun||!myQueue.length)break;
        const [y,m,d]=myQueue.shift();
        let r;
