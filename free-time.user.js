@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.23
+// @version      1.0.24
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 달력에 색칠해요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -10,11 +10,11 @@
 // @updateURL    https://raw.githubusercontent.com/porch3072-wq/free-time/main/free-time.user.js
 // @downloadURL  https://raw.githubusercontent.com/porch3072-wq/free-time/main/free-time.user.js
 // ==/UserScript==
- 
+
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.23",CHANGES=["설 연휴 날짜에 빨간 줄 표시 (1.0.23)","설 연휴(2027년 2/6·2/7)는 찾지 않고 회색으로 막아요 (1.0.22)","찾는 중에 날짜를 눌러 이동하면 잠깐 검색을 멈추고 이동부터 해요 (1.0.21)","내일부터 찾아요 (오늘·지난 날짜 제외), 달력에 오늘 ▶ 표시 (1.0.20)","돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.24",CHANGES=["업데이트 내역은 최신 1줄만, ...더보기를 누르면 전체가 보여요 (1.0.24)","설 연휴 날짜에 빨간 줄 표시 (1.0.23)","설 연휴(2027년 2/6·2/7)는 찾지 않고 회색으로 막아요 (1.0.22)","찾는 중에 날짜를 눌러 이동하면 잠깐 검색을 멈추고 이동부터 해요 (1.0.21)","내일부터 찾아요 (오늘·지난 날짜 제외), 달력에 오늘 ▶ 표시 (1.0.20)","돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     // 쉬는 날(설 연휴 등): "년-월-일" 형식으로 추가
     const HOLIDAYS=["2027-2-6","2027-2-7"];
@@ -151,10 +151,11 @@
      let minOpts="";for(let v=10;v<=300;v+=10)minOpts+=`<option value="${v}"${v===60?" selected":""}>${v}분</option>`;
      let last=null;try{last=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
      const f=document.createElement("div");f.id="form";
-     f.innerHTML=`<b>빈 시간 찾기</b> (월·화 제외)<br>찾는 방법: <select id="ff-mode"><option value="A">① 필요한 시간으로 찾기</option><option value="B">② 원하는 시간대로 찾기</option></select><br>시작: <select id="ff-a">${ymOpts()}</select><br>끝: <select id="ff-b">${ymOpts()}</select><br><div id="ff-pa">필요한 시간: <select id="ff-m">${minOpts}</select> 이상 (<span id="ff-win">10:20</span>~19:00 안에서)</div><div id="ff-pb" style="display:none">시간대: <select id="ff-s">${tOpts(14*60)}</select> ~ <select id="ff-e">${tOpts(16*60)}</select> 안에서<br>필요한 시간: <select id="ff-mb">${minOpts}</select> 이상</div><label><input type="checkbox" id="ff-x9"> 9-+주, 10-빌+주도 포함</label><br><label><input type="checkbox" id="ff-ab"> 아반포함 (10:00부터 확인)</label><br><label><input type="checkbox" id="ff-mu60"> 1시간 여유 (메이크업)</label><br><label><input type="checkbox" id="ff-mu90"> 1시간30분 여유 (메이크업+피팅)</label><br><button id="ff-go" style="padding:4px 16px">찾기</button> <button id="ff-x">취소</button>`+`<div style="margin-top:10px;padding-top:6px;border-top:1px solid #eee;font-size:11px;line-height:1.5;color:#888">버전 ${VER}<br>${CHANGES.map(c=>"· "+c).join("<br>")}</div>`+(last?` <button id="ff-last">📂 지난 결과 보기</button><div style="font-size:12px;color:#888">지난 결과: ${new Date(last.at).toLocaleString()}</div>`:"");
+     f.innerHTML=`<b>빈 시간 찾기</b> (월·화 제외)<br>찾는 방법: <select id="ff-mode"><option value="A">① 필요한 시간으로 찾기</option><option value="B">② 원하는 시간대로 찾기</option></select><br>시작: <select id="ff-a">${ymOpts()}</select><br>끝: <select id="ff-b">${ymOpts()}</select><br><div id="ff-pa">필요한 시간: <select id="ff-m">${minOpts}</select> 이상 (<span id="ff-win">10:20</span>~19:00 안에서)</div><div id="ff-pb" style="display:none">시간대: <select id="ff-s">${tOpts(14*60)}</select> ~ <select id="ff-e">${tOpts(16*60)}</select> 안에서<br>필요한 시간: <select id="ff-mb">${minOpts}</select> 이상</div><label><input type="checkbox" id="ff-x9"> 9-+주, 10-빌+주도 포함</label><br><label><input type="checkbox" id="ff-ab"> 아반포함 (10:00부터 확인)</label><br><label><input type="checkbox" id="ff-mu60"> 1시간 여유 (메이크업)</label><br><label><input type="checkbox" id="ff-mu90"> 1시간30분 여유 (메이크업+피팅)</label><br><button id="ff-go" style="padding:4px 16px">찾기</button> <button id="ff-x">취소</button>`+`<div style="margin-top:10px;padding-top:6px;border-top:1px solid #eee;font-size:11px;line-height:1.5;color:#888">버전 ${VER}<br><span id="ff-chs">· ${CHANGES[0]} <a id="ff-chm" style="color:#8e8e8e;font-weight:600;cursor:pointer">...더보기</a></span><span id="ff-chgl" style="display:none">${CHANGES.map(c=>"· "+c).join("<br>")} <a id="ff-chl" style="color:#8e8e8e;font-weight:600;cursor:pointer">접기</a></span></div>`+(last?` <button id="ff-last">📂 지난 결과 보기</button><div style="font-size:12px;color:#888">지난 결과: ${new Date(last.at).toLocaleString()}</div>`:"");
      document.body.appendChild(f);
      const fit=()=>{try{const r=f.getBoundingClientRect();window.resizeTo(Math.max(420,Math.ceil(r.width)+40+(window.outerWidth-window.innerWidth)),Math.min(screen.availHeight,Math.ceil(r.bottom)+24+(window.outerHeight-window.innerHeight)));}catch(e){}};
      fit();setTimeout(fit,50);
+     {const sh=f.querySelector("#ff-chs"),l=f.querySelector("#ff-chgl"),tg=o=>{sh.style.display=o?"none":"";l.style.display=o?"":"none";fit();};f.querySelector("#ff-chm").onclick=()=>tg(1);f.querySelector("#ff-chl").onclick=()=>tg(0);}
      const q=id=>f.querySelector("#"+id);
      const setMode=()=>{const b=q("ff-mode").value==="B";q("ff-pa").style.display=b?"none":"";q("ff-pb").style.display=b?"":"none";};
      q("ff-mode").onchange=setMode;
@@ -365,7 +366,7 @@
     w.focus();
     setTimeout(()=>{if(!w.__ffAlive)alert("팝업 창에서 코드가 실행되지 않았어요. 화면을 캡처해서 알려주세요.");},800);
   };
- 
+
   // ===== 🔍 버튼 (1.0.12: 위치 고정·중복 방지·작게 접기) =====
   const POS_KEY = "ffBtnPos2", MINI_KEY = "ffBtnMini", LOCK_KEY = "ffBtnLock";
   const WRAP_ID = "ff-open-wrap";
@@ -406,7 +407,7 @@
     return window === window.top && !window.opener;
   };
   const isSmallPopup = () => window === window.top && !!window.opener && window.innerWidth < 700;
- 
+
   // 한 탭(최상위 창)에 버튼 1개만: 프레임이 여러 개면 먼저 차지한 프레임만 표시
   const claim = () => {
     let top;
@@ -419,12 +420,12 @@
     top.__ffBtnOwner = window;
     return true;
   };
- 
+
   const removeDupes = () => {
     const all = document.querySelectorAll("#" + WRAP_ID);
     for (let i = 1; i < all.length; i++) all[i].remove();
   };
- 
+
   const addBtn = () => {
     if (!document.body) return false;
     try { const fe = window.frameElement; if (fe && (fe.style.visibility === "hidden" || parseFloat(fe.style.left) < -1000)) return true; } catch (e) {} // 찾기 창 안의 숨은 프레임
@@ -432,7 +433,7 @@
     if (document.getElementById(WRAP_ID)) return true;
     if (!isSchedule() || isSmallPopup()) return false;
     if (!claim()) return true; // 다른 프레임에 이미 있음
- 
+
     const wrap = document.createElement("div");
     wrap.id = WRAP_ID;
     wrap.style.cssText = "position:fixed;right:20px;bottom:20px;z-index:2147483647;display:flex;align-items:center;gap:4px;opacity:.6;transition:opacity .15s";
@@ -446,7 +447,7 @@
     btn.type = "button"; btn.id = "ff-open-btn"; btn.onclick = openFinder;
     wrap.append(move, lock, fold, btn);
     document.body.appendChild(wrap);
- 
+
     let mini = localStorage.getItem(MINI_KEY) !== "0";   // 기본: 작게
     let locked = localStorage.getItem(LOCK_KEY) !== "0"; // 기본: 잠금
     let hover = false, dragging = false;
@@ -465,7 +466,7 @@
       move.style.display = show && !locked ? "" : "none";
       wrap.style.opacity = show ? "1" : ".6";
     };
- 
+
     // 위치: 오른쪽·아래 기준 거리로 저장 → 창 크기가 달라도 같은 모서리에 붙어 있음.
     // 창 크기가 바뀌면 화면 안으로만 보이게 하고, 저장은 직접 끌었을 때만.
     let pos = { r: 20, b: 20 };
@@ -477,14 +478,14 @@
       wrap.style.right = r + "px"; wrap.style.bottom = b + "px"; wrap.style.left = "auto"; wrap.style.top = "auto";
     };
     draw(); place();
- 
+
     wrap.addEventListener("mouseenter", () => { hover = true; draw(); place(); });
     wrap.addEventListener("mouseleave", () => { hover = false; if (!dragging) { draw(); place(); } });
     lock.onclick = () => { locked = !locked; localStorage.setItem(LOCK_KEY, locked ? "1" : "0"); draw(); };
     fold.onclick = () => { mini = !mini; localStorage.setItem(MINI_KEY, mini ? "1" : "0"); draw(); place(); };
     move.ondblclick = () => { pos = { r: 20, b: 20 }; localStorage.setItem(POS_KEY, JSON.stringify(pos)); place(); };
     window.addEventListener("resize", place);
- 
+
     let sx = 0, sy = 0, s0 = null;
     move.addEventListener("pointerdown", e => {
       if (locked) return;
@@ -509,7 +510,7 @@
     move.addEventListener("pointercancel", end);
     return true;
   };
- 
+
   // 페이지가 늦게 그려지거나 내용이 바뀌어도 버튼은 항상 1개
   if (window.__ffBtnTimer) clearInterval(window.__ffBtnTimer);
   addBtn();
@@ -525,4 +526,3 @@
     if (tries++ < 60) addBtn();
   }, 1000);
 })();
- 
