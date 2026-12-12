@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.28
+// @version      1.0.29
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 팝업에 보여줘요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.28",CHANGES=["SM메이트 달력에 빨강·초록 색칠 안 해요, 결과는 팝업에서만 (1.0.28)","🎄 크리스마스 테마 추가, 찾는 동안 산타가 루돌프 썰매를 타고 집으로 가요, 필요한 시간 아래 줄 간격 (1.0.27)","고객 정보 화면(칸 클릭 후)에서도 빈 시간 찾기가 돼요 (1.0.26)","🎨 테마를 골라 쓸 수 있어요 (기본·다크·파스텔·오션·미니멀) (1.0.25)","업데이트 내역은 최신 1줄만, ...더보기를 누르면 전체가 보여요 (1.0.24)","설 연휴 날짜에 빨간 줄 표시 (1.0.23)","설 연휴(2027년 2/6·2/7)는 찾지 않고 회색으로 막아요 (1.0.22)","찾는 중에 날짜를 눌러 이동하면 잠깐 검색을 멈추고 이동부터 해요 (1.0.21)","내일부터 찾아요 (오늘·지난 날짜 제외), 달력에 오늘 ▶ 표시 (1.0.20)","돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.29",CHANGES=["찾기를 누르면 항상 그 순간 스케줄을 새로 읽어요, 이전 결과는 '지난 결과 보기'에서만, 처음 테마는 🌸 파스텔 (1.0.29)","SM메이트 달력에 빨강·초록 색칠 안 해요, 결과는 팝업에서만 (1.0.28)","🎄 크리스마스 테마 추가, 찾는 동안 산타가 루돌프 썰매를 타고 집으로 가요, 필요한 시간 아래 줄 간격 (1.0.27)","고객 정보 화면(칸 클릭 후)에서도 빈 시간 찾기가 돼요 (1.0.26)","🎨 테마를 골라 쓸 수 있어요 (기본·다크·파스텔·오션·미니멀) (1.0.25)","업데이트 내역은 최신 1줄만, ...더보기를 누르면 전체가 보여요 (1.0.24)","설 연휴 날짜에 빨간 줄 표시 (1.0.23)","설 연휴(2027년 2/6·2/7)는 찾지 않고 회색으로 막아요 (1.0.22)","찾는 중에 날짜를 눌러 이동하면 잠깐 검색을 멈추고 이동부터 해요 (1.0.21)","내일부터 찾아요 (오늘·지난 날짜 제외), 달력에 오늘 ▶ 표시 (1.0.20)","돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     // 쉬는 날(설 연휴 등): "년-월-일" 형식으로 추가
     const HOLIDAYS=["2027-2-6","2027-2-7"];
@@ -31,7 +31,7 @@
     st.textContent="body{font-family:'Malgun Gothic',sans-serif;font-size:13px;margin:0;background:#fafafa}#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#bar button{padding:4px 12px;font-size:13px;cursor:pointer}#info{margin-left:8px;color:#333}#wrap{display:flex;gap:14px;padding:10px 12px;align-items:flex-start}#cals{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 auto;max-width:560px}#list{flex:1;column-width:240px;column-gap:14px}.day{break-inside:avoid;margin:0 0 8px;padding:6px 8px;border-left:4px solid #43a047;background:#f1f8f1;border-radius:4px}.day.err{border-color:#bbb;background:#f3f3f3}.day b{display:block;margin-bottom:2px}.row{display:flex;gap:8px}.row .r{min-width:80px;color:#2e7d32;font-weight:bold}.row .m{color:#888}.cal{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px}.cal .t{text-align:center;font-weight:bold;margin-bottom:3px}.grid{display:grid;grid-template-columns:repeat(7,26px);gap:2px;font-size:11px;text-align:center}.grid div{line-height:22px;border-radius:3px}#form{max-width:440px;margin:8px auto;padding:10px 14px;font-size:14px;line-height:1.8;background:#fff;border:2px solid #555;border-radius:12px}.hl{outline:3px solid #ff9800!important;outline-offset:-1px;background:#fff3e0!important}.grid div[data-k],.day[data-k]{cursor:pointer}#ff-pa,#ff-pb{margin-bottom:12px}#legend{color:#888;font-size:12px;padding:0 12px 10px}#fun{position:relative;height:64px;margin:8px 12px 0;background:linear-gradient(#e3f2fd,#fff);border:1px solid #e0e0e0;border-radius:10px;overflow:hidden}#fun .trk{position:absolute;left:10px;right:50px;bottom:12px;height:6px;background:#e0e0e0;border-radius:3px}#fun .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#66bb6a;border-radius:3px;transition:width .4s}#fun .rn{position:absolute;bottom:14px;left:0;transition:left .4s;transform:translateX(-50%);white-space:nowrap}#fun .rn>span{display:inline-flex;align-items:flex-end;animation:ffFly .6s infinite alternate ease-in-out}#fun .rd{display:inline-block;font-size:24px;transform:scaleX(-1);animation:ffGal .3s infinite alternate ease-in-out}#fun .sg{position:relative;display:inline-block;font-size:28px;margin-right:-2px}#fun .sg b{position:absolute;left:3px;bottom:15px;font-size:18px;font-weight:normal}#fun .rope{display:inline-block;width:10px;height:2px;background:#8d6e63;margin:0 -2px 14px}#fun.pz .rn>span,#fun.pz .rd{animation:none}#fun.dn .rn>span{animation:ffDance .5s infinite alternate ease-in-out}#fun .goal{position:absolute;right:10px;bottom:10px;font-size:28px}#fun .msg{position:absolute;left:12px;top:6px;font-size:12px;color:#555}#fun .dust{position:absolute;bottom:22px;font-size:12px;opacity:.8;animation:ffDust .7s infinite}#fun.pz .dust,#fun.dn .dust{display:none}@keyframes ffFly{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(2deg)}}@keyframes ffGal{from{transform:scaleX(-1) translateY(0)}to{transform:scaleX(-1) translateY(-4px)}}@keyframes ffDance{from{transform:rotate(-10deg) translateY(0)}to{transform:rotate(10deg) translateY(-6px)}}@keyframes ffDust{from{transform:translateX(0);opacity:.8}to{transform:translateX(-16px);opacity:0}}";
     document.head.appendChild(st);
     // ===== 🎨 테마 (1.0.25) =====
-    const TH_KEY="ffTheme";
+    const TH_KEY="ffTheme2";
     const mkTheme=p=>`body{background:${p.bg};color:${p.tx};font-family:${p.font}}#bar{background:${p.card};border-bottom-color:${p.line}}#info{color:${p.tx}}#bar button,#form button{background:${p.btn};color:${p.btnTx};border:1px solid ${p.btnLine||p.line};border-radius:${p.r}px}#bar button:hover,#form button:hover{filter:brightness(.93)}select{background:${p.card};color:${p.tx};border:1px solid ${p.line};border-radius:${p.r}px}#form{background:${p.card};color:${p.tx};border-color:${p.ac};border-radius:${p.r*2+2}px${p.shadow?";box-shadow:"+p.shadow:""}}#form a{color:${p.sub}!important}.cal{background:${p.card};border-color:${p.line};border-radius:${p.r+2}px${p.shadow?";box-shadow:"+p.shadow:""}}.cal .t{color:${p.tx}}.grid div{border-radius:${Math.max(2,p.r-2)}px}.grid div[style*="background:#fff;"]{background:${p.cell}!important;color:${p.tx}!important;border-color:${p.line}!important}.grid div[style*="background:#f3f3f3;"]{background:${p.off}!important}.day{border-left-color:${p.ac};background:${p.acBg};border-radius:${p.r}px}.day.err{background:${p.off};border-left-color:${p.line}}.row .r{color:${p.acTx}}.row .m,#legend{color:${p.sub}}#fun{background:linear-gradient(${p.funTop},${p.card});border-color:${p.line};border-radius:${p.r+4}px}#fun .trk{background:${p.line}}#fun .fill{background:${p.ac}}#fun .msg{color:${p.sub}}`+(p.extra||"");
     const THEMES={
      basic:{name:"기본",css:""},
@@ -42,8 +42,8 @@
  mini:{name:"⬜ 미니멀",css:mkTheme({bg:"#ffffff",card:"#ffffff",cell:"#fff",off:"#f5f5f5",tx:"#111",sub:"#888",line:"#e2e2e2",ac:"#222",acBg:"#f7f7f7",acTx:"#111",btn:"#fff",btnTx:"#111",btnLine:"#222",funTop:"#f5f5f5",r:0,font:"'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif",extra:"#form{border-width:1px}"})}
     };
     const thSt=document.createElement("style");thSt.id="ff-theme";document.head.appendChild(thSt);
-    let curTh="basic";try{curTh=localStorage.getItem(TH_KEY)||"basic";}catch(e){}
-    const applyTheme=id=>{if(!THEMES[id])id="basic";curTh=id;thSt.textContent=THEMES[id].css;try{localStorage.setItem(TH_KEY,id);}catch(e){}document.querySelectorAll(".ff-th").forEach(s=>s.value=id);};
+    let curTh="pastel";try{const old=localStorage.getItem("ffTheme");curTh=localStorage.getItem(TH_KEY)||(old&&old!=="basic"?old:"pastel");}catch(e){}
+    const applyTheme=id=>{if(!THEMES[id])id="pastel";curTh=id;thSt.textContent=THEMES[id].css;try{localStorage.setItem(TH_KEY,id);}catch(e){}document.querySelectorAll(".ff-th").forEach(s=>s.value=id);};
     applyTheme(curTh);
     const themeSel=()=>`<select class="ff-th" title="테마 바꾸기" style="font-size:12px">${Object.entries(THEMES).map(([k,t])=>`<option value="${k}">🎨 ${t.name}</option>`).join("")}</select>`;
     const bindTheme=()=>document.querySelectorAll(".ff-th").forEach(s=>{s.value=curTh;s.onchange=()=>applyTheme(s.value);});
@@ -209,7 +209,7 @@
     };
     const start=async o=>{
      const myRun=++runId;
-     opt=o;results=[];cnt=0;paused=false;stopped=false;saved=false;
+     opt=o;results=[];cnt=0;paused=false;stopped=false;saved=false;pageCache.clear();
      let doc,href;
      try{doc=OP.document;href=OP.location.href;}catch(e){alert("원래 스케줄 페이지를 찾을 수 없어요. 스케줄 페이지에서 북마크를 다시 눌러 주세요.");return;}
      let dayFrame=null;
@@ -261,7 +261,7 @@
       f.onload=fin;setTimeout(fin,15000);f.src=url;document.documentElement.appendChild(f);
      });
      const fastLoad=async url=>{
-      const r=await fetch(url,{credentials:"include"});
+      const r=await fetch(url,{credentials:"include",cache:"no-store"});
       const buf=await r.arrayBuffer();
       let cs=((r.headers.get("content-type")||"").match(/charset=([\w-]+)/i)||[])[1];
       if(!cs){const head=new TextDecoder("latin1").decode(buf.slice(0,4096));cs=(head.match(/charset\s*=\s*["']?([\w-]+)/i)||[])[1]||"utf-8";}
