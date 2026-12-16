@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         빈 시간 찾기
 // @namespace    https://github.com/porch3072-wq/free-time
-// @version      1.0.30
+// @version      1.0.31
 // @description  스케줄표에서 원하는 조건의 빈 시간을 찾아 팝업에 보여줘요
 // @match        *://smmate.com/*
 // @match        *://*.smmate.com/*
@@ -14,7 +14,7 @@
 (() => {
   const openFinder = () => {
     const main=async()=>{
-    const VER="1.0.30",CHANGES=["🐣 쉬운모드 스위치: 돌1T(20분)·돌2T(40분)·돌3T(60분) 버튼 한 번으로 오늘~2달 뒤 말일까지 찾기 (1.0.30)","찾기를 누르면 항상 그 순간 스케줄을 새로 읽어요, 이전 결과는 '지난 결과 보기'에서만, 처음 테마는 🌸 파스텔 (1.0.29)","SM메이트 달력에 빨강·초록 색칠 안 해요, 결과는 팝업에서만 (1.0.28)","🎄 크리스마스 테마 추가, 찾는 동안 산타가 루돌프 썰매를 타고 집으로 가요, 필요한 시간 아래 줄 간격 (1.0.27)","고객 정보 화면(칸 클릭 후)에서도 빈 시간 찾기가 돼요 (1.0.26)","🎨 테마를 골라 쓸 수 있어요 (기본·다크·파스텔·오션·미니멀) (1.0.25)","업데이트 내역은 최신 1줄만, ...더보기를 누르면 전체가 보여요 (1.0.24)","설 연휴 날짜에 빨간 줄 표시 (1.0.23)","설 연휴(2027년 2/6·2/7)는 찾지 않고 회색으로 막아요 (1.0.22)","찾는 중에 날짜를 눌러 이동하면 잠깐 검색을 멈추고 이동부터 해요 (1.0.21)","내일부터 찾아요 (오늘·지난 날짜 제외), 달력에 오늘 ▶ 표시 (1.0.20)","돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
+    const VER="1.0.31",CHANGES=["📅 달력 캐러셀: 고른 달은 가운데 진하게, 그 아래 그 달 빈 일정만 · 다른 달은 양옆 반투명, 누르거나 좌우로 밀어서 넘기기 (1.0.31)","🐣 쉬운모드 스위치: 돌1T(20분)·돌2T(40분)·돌3T(60분) 버튼 한 번으로 오늘~2달 뒤 말일까지 찾기 (1.0.30)","찾기를 누르면 항상 그 순간 스케줄을 새로 읽어요, 이전 결과는 '지난 결과 보기'에서만, 처음 테마는 🌸 파스텔 (1.0.29)","SM메이트 달력에 빨강·초록 색칠 안 해요, 결과는 팝업에서만 (1.0.28)","🎄 크리스마스 테마 추가, 찾는 동안 산타가 루돌프 썰매를 타고 집으로 가요, 필요한 시간 아래 줄 간격 (1.0.27)","고객 정보 화면(칸 클릭 후)에서도 빈 시간 찾기가 돼요 (1.0.26)","🎨 테마를 골라 쓸 수 있어요 (기본·다크·파스텔·오션·미니멀) (1.0.25)","업데이트 내역은 최신 1줄만, ...더보기를 누르면 전체가 보여요 (1.0.24)","설 연휴 날짜에 빨간 줄 표시 (1.0.23)","설 연휴(2027년 2/6·2/7)는 찾지 않고 회색으로 막아요 (1.0.22)","찾는 중에 날짜를 눌러 이동하면 잠깐 검색을 멈추고 이동부터 해요 (1.0.21)","내일부터 찾아요 (오늘·지난 날짜 제외), 달력에 오늘 ▶ 표시 (1.0.20)","돋보기 창을 내용에 맞게 작게 (1.0.19)","찾는 동안 캐릭터가 달려가고, 다 찾으면 춤을 춰요 (1.0.18)","고객관리·월스케줄 화면에서도 빈 시간 찾기가 돼요 (1.0.17)","🔍 버튼이 고객관리·월스케줄·일스케줄 화면에 떠요, 탭마다 1개만 (1.0.15)","🔍 버튼이 여러 개 뜨던 문제 수정, 스케줄표 강조 테두리를 주황색으로 (1.0.11)","스케줄표 강조를 얇은 테두리로만 바꿨어요, 칸 클릭도 그대로 돼요 (1.0.10)","날짜를 클릭해 이동하면 스케줄표에서 빈 시간(초록)과 메이크업 시간(보라)이 강조돼요 (1.0.9)","🔍 버튼 위치를 옮길 수 있어요 (마우스를 올리면 ✋ 옮기기 / 🔒 잠금) (1.0.8)","강조된 날짜를 클릭하면 원래 스케줄표가 그 날짜로 이동해요 (1.0.7)","달력 초록 칸에 마우스를 올리면 목록의 그 날짜가 강조돼요 (1.0.6)","시작·끝 달은 지금 기준 2달 전부터 고를 수 있어요 (1.0.5)","찾는 속도 개선, 다시 찾기는 5분 동안 기억해서 빨라요 (1.0.4)","② 원하는 시간대: 범위 안에서 필요한 시간 찾기 (1.0.3)","메이크업 1시간 / 1시간30분 여유 옵션 (1.0.2)"];
     const PAR=8,CACHE_MS=5*60*1000,DAY_TO=19*60,SKIP_WEEKDAYS=[1,2],KEY="ffLastResult";
     // 쉬는 날(설 연휴 등): "년-월-일" 형식으로 추가
     const HOLIDAYS=["2027-2-6","2027-2-7"];
@@ -28,7 +28,7 @@
     const W="일월화수목금토";
     document.title="빈 시간 찾기";
     const st=document.createElement("style");
-    st.textContent="body{font-family:'Malgun Gothic',sans-serif;font-size:13px;margin:0;background:#fafafa}#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#bar button{padding:4px 12px;font-size:13px;cursor:pointer}#info{margin-left:8px;color:#333}#wrap{display:flex;gap:14px;padding:10px 12px;align-items:flex-start}#cals{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 auto;max-width:560px}#list{flex:1;column-width:240px;column-gap:14px}.day{break-inside:avoid;margin:0 0 8px;padding:6px 8px;border-left:4px solid #43a047;background:#f1f8f1;border-radius:4px}.day.err{border-color:#bbb;background:#f3f3f3}.day b{display:block;margin-bottom:2px}.row{display:flex;gap:8px}.row .r{min-width:80px;color:#2e7d32;font-weight:bold}.row .m{color:#888}.cal{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px}.cal .t{text-align:center;font-weight:bold;margin-bottom:3px}.grid{display:grid;grid-template-columns:repeat(7,26px);gap:2px;font-size:11px;text-align:center}.grid div{line-height:22px;border-radius:3px}#form{max-width:440px;margin:8px auto;padding:10px 14px;font-size:14px;line-height:1.8;background:#fff;border:2px solid #555;border-radius:12px}.hl{outline:3px solid #ff9800!important;outline-offset:-1px;background:#fff3e0!important}.grid div[data-k],.day[data-k]{cursor:pointer}#ff-pa,#ff-pb{margin-bottom:12px}#legend{color:#888;font-size:12px;padding:0 12px 10px}#fun{position:relative;height:64px;margin:8px 12px 0;background:linear-gradient(#e3f2fd,#fff);border:1px solid #e0e0e0;border-radius:10px;overflow:hidden}#fun .trk{position:absolute;left:10px;right:50px;bottom:12px;height:6px;background:#e0e0e0;border-radius:3px}#fun .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#66bb6a;border-radius:3px;transition:width .4s}#fun .rn{position:absolute;bottom:14px;left:0;transition:left .4s;transform:translateX(-50%);white-space:nowrap}#fun .rn>span{display:inline-flex;align-items:flex-end;animation:ffFly .6s infinite alternate ease-in-out}#fun .rd{display:inline-block;font-size:24px;transform:scaleX(-1);animation:ffGal .3s infinite alternate ease-in-out}#fun .sg{position:relative;display:inline-block;font-size:28px;margin-right:-2px}#fun .sg b{position:absolute;left:3px;bottom:15px;font-size:18px;font-weight:normal}#fun .rope{display:inline-block;width:10px;height:2px;background:#8d6e63;margin:0 -2px 14px}#fun.pz .rn>span,#fun.pz .rd{animation:none}#fun.dn .rn>span{animation:ffDance .5s infinite alternate ease-in-out}#fun .goal{position:absolute;right:10px;bottom:10px;font-size:28px}#fun .msg{position:absolute;left:12px;top:6px;font-size:12px;color:#555}#fun .dust{position:absolute;bottom:22px;font-size:12px;opacity:.8;animation:ffDust .7s infinite}#fun.pz .dust,#fun.dn .dust{display:none}@keyframes ffFly{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(2deg)}}@keyframes ffGal{from{transform:scaleX(-1) translateY(0)}to{transform:scaleX(-1) translateY(-4px)}}@keyframes ffDance{from{transform:rotate(-10deg) translateY(0)}to{transform:rotate(10deg) translateY(-6px)}}@keyframes ffDust{from{transform:translateX(0);opacity:.8}to{transform:translateX(-16px);opacity:0}}";
+    st.textContent="body{font-family:'Malgun Gothic',sans-serif;font-size:13px;margin:0;background:#fafafa}#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px 12px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#bar button{padding:4px 12px;font-size:13px;cursor:pointer}#info{margin-left:8px;color:#333}#wrap{display:flex;gap:14px;padding:10px 12px;align-items:flex-start}#cals{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 auto;max-width:560px}#list{flex:1;column-width:240px;column-gap:14px}.day{break-inside:avoid;margin:0 0 8px;padding:6px 8px;border-left:4px solid #43a047;background:#f1f8f1;border-radius:4px}.day.err{border-color:#bbb;background:#f3f3f3}.day b{display:block;margin-bottom:2px}.row{display:flex;gap:8px}.row .r{min-width:80px;color:#2e7d32;font-weight:bold}.row .m{color:#888}.cal{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px}.cal .t{text-align:center;font-weight:bold;margin-bottom:3px;display:flex;align-items:center;justify-content:space-between;gap:6px}.ff-nav{border:1px solid #ccc;background:#fff;border-radius:50%;width:26px;height:26px;padding:0;font-size:12px;line-height:24px;cursor:pointer;color:#555}.ff-nav:hover:not(:disabled){background:#e8f5e9;border-color:#43a047;color:#2e7d32}.ff-nav:disabled{opacity:.25;cursor:default}.ff-dots{text-align:center;margin-top:5px;line-height:8px}.ff-dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ccc;margin:0 2px;cursor:pointer}.ff-dots i.on{background:#43a047}#wrap{flex-direction:column;align-items:stretch!important}#cals{display:block!important;max-width:none!important;width:100%;overflow:hidden;position:relative;touch-action:pan-y;padding:8px 0 2px;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}#ff-trk{display:flex;gap:14px;align-items:flex-start;width:max-content;will-change:transform}#ff-trk.anim{transition:transform .45s cubic-bezier(.25,.8,.25,1)}#ff-trk .cal{flex:0 0 auto;transition:opacity .45s,transform .45s;transform-origin:center top}#ff-trk .cal.off{opacity:.35;transform:scale(.85);cursor:pointer}#ff-trk .cal.off:hover{opacity:.6}#ff-trk .cal.on{box-shadow:0 4px 14px rgba(0,0,0,.12)}#ff-trk .cal.off .ff-nav{visibility:hidden}#list{width:100%}#ff-mh{column-span:all;font-weight:bold;margin:0 0 8px;font-size:14px}.grid{display:grid;grid-template-columns:repeat(7,26px);gap:2px;font-size:11px;text-align:center}.grid div{line-height:22px;border-radius:3px}#form{max-width:440px;margin:8px auto;padding:10px 14px;font-size:14px;line-height:1.8;background:#fff;border:2px solid #555;border-radius:12px}.hl{outline:3px solid #ff9800!important;outline-offset:-1px;background:#fff3e0!important}.grid div[data-k],.day[data-k]{cursor:pointer}#ff-pa,#ff-pb{margin-bottom:12px}#legend{color:#888;font-size:12px;padding:0 12px 10px}#fun{position:relative;height:64px;margin:8px 12px 0;background:linear-gradient(#e3f2fd,#fff);border:1px solid #e0e0e0;border-radius:10px;overflow:hidden}#fun .trk{position:absolute;left:10px;right:50px;bottom:12px;height:6px;background:#e0e0e0;border-radius:3px}#fun .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#66bb6a;border-radius:3px;transition:width .4s}#fun .rn{position:absolute;bottom:14px;left:0;transition:left .4s;transform:translateX(-50%);white-space:nowrap}#fun .rn>span{display:inline-flex;align-items:flex-end;animation:ffFly .6s infinite alternate ease-in-out}#fun .rd{display:inline-block;font-size:24px;transform:scaleX(-1);animation:ffGal .3s infinite alternate ease-in-out}#fun .sg{position:relative;display:inline-block;font-size:28px;margin-right:-2px}#fun .sg b{position:absolute;left:3px;bottom:15px;font-size:18px;font-weight:normal}#fun .rope{display:inline-block;width:10px;height:2px;background:#8d6e63;margin:0 -2px 14px}#fun.pz .rn>span,#fun.pz .rd{animation:none}#fun.dn .rn>span{animation:ffDance .5s infinite alternate ease-in-out}#fun .goal{position:absolute;right:10px;bottom:10px;font-size:28px}#fun .msg{position:absolute;left:12px;top:6px;font-size:12px;color:#555}#fun .dust{position:absolute;bottom:22px;font-size:12px;opacity:.8;animation:ffDust .7s infinite}#fun.pz .dust,#fun.dn .dust{display:none}@keyframes ffFly{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(2deg)}}@keyframes ffGal{from{transform:scaleX(-1) translateY(0)}to{transform:scaleX(-1) translateY(-4px)}}@keyframes ffDance{from{transform:rotate(-10deg) translateY(0)}to{transform:rotate(10deg) translateY(-6px)}}@keyframes ffDust{from{transform:translateX(0);opacity:.8}to{transform:translateX(-16px);opacity:0}}";
     st.textContent+=".ff-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:normal;cursor:pointer;vertical-align:middle;user-select:none;margin-left:6px}.ff-sw input{position:absolute;opacity:0;width:0;height:0}.ff-sw span{position:relative;display:inline-block;flex:0 0 auto;width:44px;height:26px;background:#e5e5ea;border-radius:13px;box-shadow:inset 0 0 0 2px #e5e5ea;transition:background .25s,box-shadow .25s}.ff-sw span::after{content:;position:absolute;left:2px;top:2px;width:22px;height:22px;background:#fff;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.25),0 0 1px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.4,0,.2,1)}.ff-sw input:checked+span{background:#34c759;box-shadow:inset 0 0 0 2px #34c759}.ff-sw input:checked+span::after{transform:translateX(18px)}";
     document.head.appendChild(st);
     // ===== 🎨 테마 (1.0.25) =====
@@ -49,7 +49,7 @@
     const themeSel=()=>`<select class="ff-th" title="테마 바꾸기" style="font-size:12px">${Object.entries(THEMES).map(([k,t])=>`<option value="${k}">🎨 ${t.name}</option>`).join("")}</select>`;
     const bindTheme=()=>document.querySelectorAll(".ff-th").forEach(s=>{s.value=curTh;s.onchange=()=>applyTheme(s.value);});
     const pageCache=new Map();let fastOK=null;
-    let hov=null;
+    let hov=null,vk=null,vkOpt=null,lastOff=null;
     const setHl=(k,scroll)=>{document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));hov=k;if(!k)return;document.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.classList.add("hl");if(scroll&&e.classList.contains("day"))e.scrollIntoView({block:"nearest",behavior:"smooth"});});};
     let painted=[],results=[],opt=null,runId=0,paused=false,holdUntil=0,stopped=false,queue=[],cnt=0,total=0,saved=false;
     const curYM=doc=>{const sels=[...doc.querySelectorAll("select")];const ms=sels.find(s=>s.options.length===12&&/^\d{1,2}$/.test(s.value));const ys=sels.find(s=>/^20\d\d$/.test(s.value));return ms&&ys?{y:+ys.value,m:+ms.value}:null;};
@@ -104,6 +104,15 @@
      }catch(e){}
     };
     setInterval(()=>{paint();paintSched();},1000);
+    const centerTrk=from=>{
+     const cs=document.getElementById("cals"),tr=document.getElementById("ff-trk");if(!cs||!tr)return;
+     const on=tr.querySelector(".cal.on");if(!on)return;
+     const off=Math.round(cs.clientWidth/2-(on.offsetLeft+on.offsetWidth/2));
+     tr.classList.remove("anim");tr.style.transform=`translateX(${from!=null?from:off}px)`;
+     if(from!=null&&from!==off){void tr.offsetWidth;tr.classList.add("anim");tr.style.transform=`translateX(${off}px)`;}
+     lastOff=off;
+    };
+    window.addEventListener("resize",()=>centerTrk(null));
     const render=()=>{
      if(!opt)return;
      const sorted=[...results].sort((p,q)=>(p.y-q.y)||(p.m-q.m)||(p.d-q.d));
@@ -114,9 +123,13 @@
      document.getElementById("info").innerHTML=`<b>${opt.a[0]}.${opt.a[1]} ~ ${opt.b[0]}.${opt.b[1]} · ${esc(WHAT)}</b> <span style="color:#777">(${esc(ROOMS)}, 월·화 제외)</span> &nbsp; ${state} ${cnt}/${total} · 빈 곳 있는 날 <b>${hit}일</b>`;
      const byKey={};results.forEach(o=>{byKey[`${o.y}-${o.m}-${o.d}`]=o;});
      let h="";
-     for(let y=opt.a[0],m=opt.a[1];y*12+m<=opt.b[0]*12+opt.b[1];m===12?(y++,m=1):m++){
+     const aK=opt.a[0]*12+opt.a[1]-1,bK=opt.b[0]*12+opt.b[1]-1;
+     if(vkOpt!==opt){vkOpt=opt;vk=null;}
+     if(vk==null||vk<aK||vk>bK){const nw=new Date(),tk=nw.getFullYear()*12+nw.getMonth();vk=Math.min(Math.max(tk,aK),bK);}
+     const inM=o=>o.y*12+o.m-1===vk,mHit=k=>results.filter(o=>o.y*12+o.m-1===k&&o.gaps&&o.gaps.length).length;
+     for(let k=aK;k<=bK;k++){const y=Math.floor(k/12),m=k%12+1,isOn=k===vk;
       const first=new Date(y,m-1,1).getDay(),last=new Date(y,m,0).getDate();
-      let g=`<div class="cal"><div class="t">${y}년 ${m}월</div><div class="grid">`+[...W].map((w,i)=>`<div style="color:${i===0?"#d32f2f":i===6?"#1565c0":"#555"};font-weight:bold">${w}</div>`).join("");
+      let g=`<div class="cal ${isOn?"on":"off"}" data-mk="${k}"${isOn?"":` title="${y}년 ${m}월 · 빈 곳 ${mHit(k)}일 (눌러서 보기)"`}><div class="t"><button class="ff-nav" data-nav="-1" title="이전 달 (←)"${vk<=aK?" disabled":""}>◀</button><span>${y}년 ${m}월</span><button class="ff-nav" data-nav="1" title="다음 달 (→)"${vk>=bK?" disabled":""}>▶</button></div><div class="grid">`+[...W].map((w,i)=>`<div style="color:${i===0?"#d32f2f":i===6?"#1565c0":"#555"};font-weight:bold">${w}</div>`).join("");
       for(let i=0;i<first;i++)g+=`<div></div>`;
       for(let d=1;d<=last;d++){
        const wd=new Date(y,m-1,d).getDay(),o=byKey[`${y}-${m}-${d}`];
@@ -125,14 +138,16 @@
        if(SKIP_WEEKDAYS.includes(wd)||isHoli(y,m,d)){bg="#f3f3f3";fg="#bbb";tip=isHoli(y,m,d)?"휴무 (연휴)":"제외";}
        else if(isP&&!o){bg="#f3f3f3";fg="#bbb";tip=isT?"오늘 (검색 안 함)":"지난 날짜";}
        else if(o){bg=colorOf(o);tip=msgOf(o);if(o.err){fg="#333";}else if(o.gaps.length){fg="#1b5e20";bd="1px solid #43a047";}else fg="#7f1d1d";}
-       g+=`<div${o&&o.gaps&&o.gaps.length?` data-k="${y}-${m}-${d}"`:""} title="${esc(isT?"오늘 · "+tip:tip)}" style="background:${bg};color:${fg};border:${bd};font-weight:${o&&o.gaps&&o.gaps.length?"bold":"normal"}${isT?";outline:2px solid #e53935;outline-offset:-1px":""}${isHoli(y,m,d)?";text-decoration:line-through;text-decoration-color:#e53935;text-decoration-thickness:2px":""}">${isT?`<span style="color:#e53935;font-size:9px">▶</span>`:""}${d}</div>`;
+       g+=`<div${isOn&&o&&o.gaps&&o.gaps.length?` data-k="${y}-${m}-${d}"`:""} title="${esc(isT?"오늘 · "+tip:tip)}" style="background:${bg};color:${fg};border:${bd};font-weight:${o&&o.gaps&&o.gaps.length?"bold":"normal"}${isT?";outline:2px solid #e53935;outline-offset:-1px":""}${isHoli(y,m,d)?";text-decoration:line-through;text-decoration-color:#e53935;text-decoration-thickness:2px":""}">${isT?`<span style="color:#e53935;font-size:9px">▶</span>`:""}${d}</div>`;
       }
-      h+=g+`</div></div>`;
+      g+=`</div>`;
+      h+=g+`</div>`;
      }
-     document.getElementById("cals").innerHTML=h;
-     const shown=sorted.filter(o=>o.err||o.gaps.length);
-     let l="";
-     if(!shown.length&&cnt)l=`<div style="color:#888">아직 빈 곳 있는 날이 없어요.</div>`;
+     let dots="";if(bK>aK){dots=`<div class="ff-dots">`;for(let k=aK;k<=bK;k++)dots+=`<i data-go="${k}" class="${k===vk?"on":""}" title="${Math.floor(k/12)}년 ${k%12+1}월 · 빈 곳 ${mHit(k)}일"></i>`;dots+=`</div>`;}
+     {const cs=document.getElementById("cals");cs.innerHTML=`<div id="ff-trk">${h}</div>${dots}`;const tr=cs.firstChild;centerTrk(lastOff);}
+     const shown=sorted.filter(o=>inM(o)&&(o.err||o.gaps.length));
+     let l=`<div id="ff-mh">📅 ${vk%12+1}월 빈 일정 · ${mHit(vk)}일</div>`;
+     if(!shown.length&&cnt)l+=`<div style="color:#888">${vk%12+1}월에는 아직 빈 곳 있는 날이 없어요.</div>`;
      shown.forEach(o=>{
       const dd=`${o.m}/${o.d}(${W[new Date(o.y,o.m-1,o.d).getDay()]})`;
       if(o.err){l+=`<div class="day err"><b>❓ ${dd}</b><div style="color:#777">${esc(o.err)}</div></div>`;return;}
@@ -208,7 +223,19 @@
      const wrap=b("wrap");
      wrap.addEventListener("mouseover",e=>{const t=e.target.closest("[data-k]");if(!t){if(hov)setHl(null);return;}if(t.dataset.k!==hov)setHl(t.dataset.k,!t.classList.contains("day"));});
      wrap.addEventListener("mouseleave",()=>setHl(null));
+     let dragMoved=false;
+     const goM=k=>{const aK=opt.a[0]*12+opt.a[1]-1,bK=opt.b[0]*12+opt.b[1]-1;k=Math.min(Math.max(k,aK),bK);if(k!==vk){vk=k;setHl(null);render();}else centerTrk(lastOff);};
+     {const cs=b("cals");let sx=null,sy=0,base=0,dx=0,horiz=null,pid=null;
+      cs.addEventListener("pointerdown",e=>{if(e.button!==0||!opt)return;sx=e.clientX;sy=e.clientY;dx=0;horiz=null;base=lastOff||0;pid=e.pointerId;});
+      cs.addEventListener("pointermove",e=>{if(sx==null||e.pointerId!==pid)return;dx=e.clientX-sx;const dy=e.clientY-sy;if(horiz==null&&(Math.abs(dx)>6||Math.abs(dy)>6)){horiz=Math.abs(dx)>Math.abs(dy);if(horiz)try{cs.setPointerCapture(pid);}catch(_){}}if(!horiz)return;const tr=b("ff-trk");if(tr){tr.classList.remove("anim");tr.style.transform=`translateX(${base+dx}px)`;}});
+      const end=e=>{if(sx==null)return;const was=horiz;sx=null;if(!was)return;dragMoved=true;setTimeout(()=>dragMoved=false,50);const tr=b("ff-trk"),on=tr&&tr.querySelector(".cal.on"),w=on?on.offsetWidth+14:200;lastOff=base+dx;const step=Math.abs(dx)<40?0:-Math.sign(dx)*Math.max(1,Math.round(Math.abs(dx)/w));goM(vk+step);};
+      cs.addEventListener("pointerup",end);cs.addEventListener("pointercancel",end);
+      let wt=0;cs.addEventListener("wheel",e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:(e.shiftKey?e.deltaY:0);if(Math.abs(d)<8||!opt)return;e.preventDefault();const n=Date.now();if(n-wt<350)return;wt=n;goM(vk+(d>0?1:-1));},{passive:false});}
+     window.onkeydown=e=>{if(!document.getElementById("cals")||/^(SELECT|INPUT|TEXTAREA)$/.test((e.target.tagName||"")))return;const d=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(!d||!opt)return;const aK=opt.a[0]*12+opt.a[1]-1,bK=opt.b[0]*12+opt.b[1]-1,n=vk+d;if(n<aK||n>bK)return;e.preventDefault();vk=n;render();};
      wrap.addEventListener("click",e=>{
+      if(dragMoved){dragMoved=false;return;}
+      {const oc=e.target.closest(".cal.off");if(oc){goM(+oc.dataset.mk);return;}}
+      {const nv=e.target.closest("[data-nav],[data-go]");if(nv){if(!nv.disabled){vk=nv.dataset.go!=null?+nv.dataset.go:vk+(+nv.dataset.nav);setHl(null);render();document.getElementById("list").scrollTop=0;}return;}}
       const t=e.target.closest("[data-k]");if(!t)return;
       const o=results.find(x=>`${x.y}-${x.m}-${x.d}`===t.dataset.k);
       const note=msg=>{const n=document.getElementById("info");if(n){const sp=document.createElement("span");sp.style.cssText="margin-left:10px;color:#e65100;font-weight:bold";sp.textContent=msg;n.appendChild(sp);setTimeout(()=>sp.remove(),3000);}};
